@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\
 JxcClient
 none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP
-c:\Users\xjq\Desktop\进销存\src\JxcClient\App.xaml
-11407045341
+C:\Users\xjq\Desktop\进销存\src\JxcClient\App.xaml
+2-216653475
 
-4-1064027173
-217-754308181
-MainWindow.xaml;
+10-2016294055
+217-965417270
+LoginWindow.xaml;MainWindow.xaml;
 
 False
 

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "v2O2CsW+Y8w=",
+  "dgSpecHash": "n8gaOf0C36c=",
   "success": true,
-  "projectFilePath": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj",
+  "projectFilePath": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\xjq\\.nuget\\packages\\epplus\\8.5.4\\epplus.8.5.4.nupkg.sha512",
     "C:\\Users\\xjq\\.nuget\\packages\\epplus.interfaces\\8.4.0\\epplus.interfaces.8.4.0.nupkg.sha512",

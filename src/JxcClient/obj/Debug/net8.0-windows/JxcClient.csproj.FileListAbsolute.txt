@@ -21,7 +21,6 @@ c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Logging.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Tokens.dll
-c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\System.Diagnostics.DiagnosticSource.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\System.IdentityModel.Tokens.Jwt.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\JxcClient.csproj.AssemblyReference.cache
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\MainWindow.g.cs
@@ -40,3 +39,7 @@ c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\refint\Jxc
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\JxcClient.pdb
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\JxcClient.genruntimeconfig.cache
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\ref\JxcClient.dll
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\LoginWindow.baml
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\LoginWindow.g.cs
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\App.baml

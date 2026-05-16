@@ -1,9 +1,10 @@
-﻿<Application x:Class="JxcClient.App"
+<Application x:Class="JxcClient.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:JxcClient"
-             StartupUri="MainWindow.xaml">
+             xmlns:local="clr-namespace:JxcClient">
     <Application.Resources>
-         
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <local:NullToVisibleConverter x:Key="NullToVisibleConverter" />
+        <local:StringToVisibleConverter x:Key="StringToVisibleConverter" />
     </Application.Resources>
 </Application>
