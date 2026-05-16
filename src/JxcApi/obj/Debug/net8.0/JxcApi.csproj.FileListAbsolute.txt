@@ -167,3 +167,4 @@ c:\Users\xjq\Desktop\进销存\src\JxcApi\obj\Debug\net8.0\refint\JxcApi.dll
 c:\Users\xjq\Desktop\进销存\src\JxcApi\obj\Debug\net8.0\JxcApi.pdb
 c:\Users\xjq\Desktop\进销存\src\JxcApi\obj\Debug\net8.0\JxcApi.genruntimeconfig.cache
 c:\Users\xjq\Desktop\进销存\src\JxcApi\obj\Debug\net8.0\ref\JxcApi.dll
+C:\Users\xjq\Desktop\进销存\src\JxcApi\bin\Debug\net8.0\BCrypt-Net-Next.dll

@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "n8gaOf0C36c=",
+  "dgSpecHash": "8XmS3UO3PXE=",
   "success": true,
   "projectFilePath": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\xjq\\.nuget\\packages\\bcrypt.net-next\\4.2.0\\bcrypt.net-next.4.2.0.nupkg.sha512",
     "C:\\Users\\xjq\\.nuget\\packages\\epplus\\8.5.4\\epplus.8.5.4.nupkg.sha512",
     "C:\\Users\\xjq\\.nuget\\packages\\epplus.interfaces\\8.4.0\\epplus.interfaces.8.4.0.nupkg.sha512",
     "C:\\Users\\xjq\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",

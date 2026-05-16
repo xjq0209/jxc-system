@@ -45,6 +45,30 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    if (!db.Roles.Any())
+    {
+        db.Roles.AddRange(
+            new JxcApi.Models.Role { Name = "Admin", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "Purchaser", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "Salesperson", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "WarehouseKeeper", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "Finance", Permissions = "[]" }
+        );
+        db.SaveChanges();
+    }
+
+    if (!db.Users.Any())
+    {
+        db.Users.Add(new JxcApi.Models.User
+        {
+            Username = "admin",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
+            DisplayName = "System Admin",
+            RoleId = db.Roles.First(r => r.Name == "Admin").Id
+        });
+        db.SaveChanges();
+    }
 }
 
 app.Run();
