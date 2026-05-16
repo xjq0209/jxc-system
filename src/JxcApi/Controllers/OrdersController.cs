@@ -142,8 +142,79 @@ public class OrdersController : ControllerBase
             .FirstOrDefaultAsync(o => o.Id == id);
 
         if (order == null) return NotFound();
+        if (order.OrderType != 0)
+            return BadRequest(new { message = "Receive is only available for purchase orders" });
         if (order.Status != 2) return BadRequest(new { message = "Order must be approved first" });
 
+        await ProcessInbound(order);
+        order.Status = 3; // completed
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Received successfully" });
+    }
+
+    [HttpPost("{id}/return")]
+    public async Task<IActionResult> Return(int id)
+    {
+        var order = await _db.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null) return NotFound();
+        if (order.OrderType != 0)
+            return BadRequest(new { message = "Return is only available for purchase orders" });
+        if (order.Status != 3) return BadRequest(new { message = "Order must be received first" });
+
+        var (success, error) = await ProcessOutbound(order);
+        if (!success) return BadRequest(new { message = error });
+
+        order.Status = 4; // returned
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Returned successfully" });
+    }
+
+    [HttpPost("{id}/ship")]
+    public async Task<IActionResult> Ship(int id)
+    {
+        var order = await _db.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null) return NotFound();
+        if (order.OrderType != 1)
+            return BadRequest(new { message = "Ship is only available for sales orders" });
+        if (order.Status != 2) return BadRequest(new { message = "Order must be approved first" });
+
+        var (success, error) = await ProcessOutbound(order);
+        if (!success) return BadRequest(new { message = error });
+
+        order.Status = 3; // shipped
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Shipped successfully" });
+    }
+
+    [HttpPost("{id}/sales-return")]
+    public async Task<IActionResult> SalesReturn(int id)
+    {
+        var order = await _db.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null) return NotFound();
+        if (order.OrderType != 1)
+            return BadRequest(new { message = "Sales return is only available for sales orders" });
+        if (order.Status != 3) return BadRequest(new { message = "Order must be shipped first" });
+
+        await ProcessInbound(order);
+        order.Status = 4; // returned
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Sales returned successfully" });
+    }
+
+    // ---- inventory helpers ----
+
+    /// <summary>Ensure inventory records exist for all order items, then increment quantities (ChangeType=0, in).</summary>
+    private async Task ProcessInbound(Order order)
+    {
         // Phase 1: ensure all Inventory records exist
         foreach (var item in order.Items)
         {
@@ -169,7 +240,7 @@ public class OrdersController : ControllerBase
             var inv = await _db.Inventories
                 .FirstAsync(i => i.ProductId == item.ProductId && i.WarehouseId == order.WarehouseId);
 
-            var log = new InventoryLog
+            _db.InventoryLogs.Add(new InventoryLog
             {
                 ProductId = item.ProductId,
                 WarehouseId = order.WarehouseId,
@@ -179,36 +250,23 @@ public class OrdersController : ControllerBase
                 QuantityChange = item.Quantity,
                 QuantityAfter = inv.Quantity + item.Quantity,
                 CreatedAt = DateTime.UtcNow
-            };
-
+            });
             inv.Quantity += item.Quantity;
-            _db.InventoryLogs.Add(log);
         }
-
-        order.Status = 3; // completed
-        await _db.SaveChangesAsync();
-        return Ok(new { message = "Received successfully" });
     }
 
-    [HttpPost("{id}/return")]
-    public async Task<IActionResult> Return(int id)
+    /// <summary>Check sufficient stock for all order items, then decrement quantities (ChangeType=1, out).</summary>
+    private async Task<(bool success, string? error)> ProcessOutbound(Order order)
     {
-        var order = await _db.Orders
-            .Include(o => o.Items)
-            .FirstOrDefaultAsync(o => o.Id == id);
-
-        if (order == null) return NotFound();
-        if (order.Status != 3) return BadRequest(new { message = "Order must be received first" });
-
         foreach (var item in order.Items)
         {
             var inv = await _db.Inventories
                 .FirstOrDefaultAsync(i => i.ProductId == item.ProductId && i.WarehouseId == order.WarehouseId);
 
             if (inv == null || inv.Quantity < item.Quantity)
-                return BadRequest(new { message = $"Insufficient stock for product {item.ProductId}" });
+                return (false, $"Insufficient stock for product {item.ProductId}");
 
-            var log = new InventoryLog
+            _db.InventoryLogs.Add(new InventoryLog
             {
                 ProductId = item.ProductId,
                 WarehouseId = order.WarehouseId,
@@ -218,15 +276,10 @@ public class OrdersController : ControllerBase
                 QuantityChange = item.Quantity,
                 QuantityAfter = inv.Quantity - item.Quantity,
                 CreatedAt = DateTime.UtcNow
-            };
-
+            });
             inv.Quantity -= item.Quantity;
-            _db.InventoryLogs.Add(log);
         }
-
-        order.Status = 4; // returned
-        await _db.SaveChangesAsync();
-        return Ok(new { message = "Returned successfully" });
+        return (true, null);
     }
 
     private static async Task<string> GenerateCode(AppDbContext db, int orderType)
