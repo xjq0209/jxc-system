@@ -15,6 +15,8 @@ public partial class LoginViewModel : ObservableObject
 
     public event Action? LoginSucceeded;
 
+    public string? CurrentRole => _api.CurrentRole;
+
     public LoginViewModel(ApiClient api) { _api = api; }
 
     [RelayCommand]
@@ -29,6 +31,7 @@ public partial class LoginViewModel : ObservableObject
             if (result != null)
             {
                 _api.SetToken(result.Token);
+                _api.CurrentRole = result.Role;
                 LoginSucceeded?.Invoke();
             }
         }
@@ -39,5 +42,9 @@ public partial class LoginViewModel : ObservableObject
         finally { IsLoading = false; }
     }
 
-    private class LoginResult { public string Token { get; set; } = ""; }
+    private class LoginResult
+    {
+        public string Token { get; set; } = "";
+        public string Role { get; set; } = "";
+    }
 }

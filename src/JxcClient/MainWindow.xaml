@@ -9,6 +9,7 @@
             <Setter Property="Margin" Value="4,2"/>
             <Setter Property="FontSize" Value="15"/>
         </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -23,19 +24,26 @@
                 <Button Content="Home" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateHomeCommand}"/>
                 <Button Content="Products" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigateProductsCommand}"/>
+                        Command="{Binding NavigateProductsCommand}"
+                        Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="Customers" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigateCustomersCommand}"/>
+                        Command="{Binding NavigateCustomersCommand}"
+                        Visibility="{Binding CanManageCustomers, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="Contracts" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigateContractsCommand}"/>
+                        Command="{Binding NavigateContractsCommand}"
+                        Visibility="{Binding CanManageContracts, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="Purchase" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigatePurchaseCommand}"/>
+                        Command="{Binding NavigatePurchaseCommand}"
+                        Visibility="{Binding CanManagePurchase, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="Sales" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigateSalesCommand}"/>
+                        Command="{Binding NavigateSalesCommand}"
+                        Visibility="{Binding CanManageSales, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="Inventory" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigateInventoryCommand}"/>
+                        Command="{Binding NavigateInventoryCommand}"
+                        Visibility="{Binding CanManageInventory, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="Reports" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigateReportsCommand}"/>
+                        Command="{Binding NavigateReportsCommand}"
+                        Visibility="{Binding CanViewReports, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
         </Border>
 

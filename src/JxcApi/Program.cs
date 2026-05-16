@@ -39,6 +39,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseMiddleware<JxcApi.Middleware.PermissionMiddleware>();
+
 app.MapControllers();
 
 using (var scope = app.Services.CreateScope())

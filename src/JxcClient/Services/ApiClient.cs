@@ -9,6 +9,8 @@ public class ApiClient
     private readonly HttpClient _http;
     private string? _token;
 
+    public string? CurrentRole { get; set; }
+
     public ApiClient(HttpClient http)
     {
         _http = http;

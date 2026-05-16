@@ -11,7 +11,59 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private object? _currentPage;
     [ObservableProperty] private string _pageTitle = "首页";
 
-    public MainViewModel(ApiClient api) { _api = api; }
+    // Role-based menu visibility
+    [ObservableProperty] private string _role = "";
+    [ObservableProperty] private bool _canManageProducts = true;
+    [ObservableProperty] private bool _canManageCustomers = true;
+    [ObservableProperty] private bool _canManageContracts = true;
+    [ObservableProperty] private bool _canManagePurchase = true;
+    [ObservableProperty] private bool _canManageSales = true;
+    [ObservableProperty] private bool _canManageInventory = true;
+    [ObservableProperty] private bool _canViewReports = true;
+    [ObservableProperty] private bool _canManageUsers = true;
+
+    public MainViewModel(ApiClient api)
+    {
+        _api = api;
+        ApplyRolePermissions(api.CurrentRole ?? "Admin");
+    }
+
+    private void ApplyRolePermissions(string role)
+    {
+        Role = role;
+        if (role == "Admin") return;
+
+        CanManageProducts = false;
+        CanManageCustomers = false;
+        CanManageContracts = false;
+        CanManagePurchase = false;
+        CanManageSales = false;
+        CanManageInventory = false;
+        CanViewReports = false;
+        CanManageUsers = false;
+
+        switch (role)
+        {
+            case "Purchaser":
+                CanManagePurchase = true;
+                CanManageCustomers = true;
+                CanManageProducts = true;
+                break;
+            case "Salesperson":
+                CanManageSales = true;
+                CanManageCustomers = true;
+                CanManageProducts = true;
+                break;
+            case "WarehouseKeeper":
+                CanManageInventory = true;
+                CanManageProducts = true;
+                break;
+            case "Finance":
+                CanViewReports = true;
+                CanManageContracts = true;
+                break;
+        }
+    }
 
     [RelayCommand] private void NavigateHome() { CurrentPage = null; PageTitle = "首页"; }
     [RelayCommand] private void NavigateProducts() { PageTitle = "商品管理"; }
