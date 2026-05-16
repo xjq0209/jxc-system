@@ -18,6 +18,7 @@ public partial class App : Application
         sc.AddSingleton<MainViewModel>();
         sc.AddSingleton<ContractTemplatesViewModel>();
         sc.AddSingleton<ContractsViewModel>();
+        sc.AddSingleton<PurchaseOrdersViewModel>();
         _services = sc.BuildServiceProvider();
     }
 
