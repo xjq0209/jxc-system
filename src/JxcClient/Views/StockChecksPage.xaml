@@ -1,0 +1,111 @@
+<UserControl x:Class="JxcClient.Views.StockChecksPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="Refresh" Width="72" Height="32" Command="{Binding LoadCommand}"/>
+            <Button Content="Add" Width="72" Height="32" Margin="8,0"
+                    Command="{Binding OpenAddCommand}"/>
+            <Button Content="View Detail" Width="96" Height="32" Margin="8,0"
+                    Command="{Binding ViewDetailCommand}"/>
+            <Button Content="Complete" Width="84" Height="32" Margin="8,0"
+                    Command="{Binding CompleteCommand}"/>
+            <Button Content="Delete" Width="72" Height="32" Margin="8,0"
+                    Command="{Binding DeleteCommand}"/>
+        </StackPanel>
+
+        <!-- DataGrid -->
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Checks}"
+                  SelectedItem="{Binding SelectedCheck}" AutoGenerateColumns="False"
+                  IsReadOnly="True" SelectionMode="Single">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="140"/>
+                <DataGridTextColumn Header="Warehouse" Binding="{Binding WarehouseName}" Width="160"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="100"/>
+                <DataGridTextColumn Header="Created" Binding="{Binding CreatedAt,
+                    StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="140"/>
+                <DataGridTextColumn Header="Completed" Binding="{Binding CompletedAt,
+                    StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="140"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Add overlay -->
+        <Border Grid.Row="1" Background="#80000000"
+                Visibility="{Binding IsAddOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="White" Width="400" Height="200" CornerRadius="8"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel Margin="24">
+                    <TextBlock Text="New Stock Check" FontSize="18" FontWeight="Bold"
+                               Margin="0,0,0,16"/>
+
+                    <TextBlock Text="Warehouse"/>
+                    <ComboBox Height="32" ItemsSource="{Binding StorageWarehouses}"
+                              SelectedItem="{Binding SelectedStorageWarehouse}"
+                              DisplayMemberPath="Name"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                Margin="0,16,0,0">
+                        <Button Content="Create" Width="80" Height="32"
+                                Command="{Binding ConfirmAddCommand}"/>
+                        <Button Content="Cancel" Width="80" Height="32" Margin="8,0,0,0"
+                                Command="{Binding CancelAddCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Detail overlay -->
+        <Border Grid.Row="1" Background="#80000000"
+                Visibility="{Binding IsDetailOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="White" Width="760" Height="560" CornerRadius="8"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Grid Margin="24">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="{Binding DetailTitle}" FontSize="18"
+                               FontWeight="Bold" Margin="0,0,0,12"/>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding DetailItems}"
+                              AutoGenerateColumns="False" CanUserAddRows="False"
+                              SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Code" Binding="{Binding ProductCode}"
+                                               Width="100" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Product" Binding="{Binding ProductName}"
+                                               Width="180" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Spec" Binding="{Binding Spec}"
+                                               Width="100" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Book Qty" Binding="{Binding BookQuantity,
+                                StringFormat=N2}" Width="90" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Actual Qty" Binding="{Binding ActualQuantity,
+                                UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="90"/>
+                            <DataGridTextColumn Header="Difference" Binding="{Binding Difference,
+                                StringFormat=N2}" Width="90" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                                Margin="0,12,0,0">
+                        <Button Content="Save" Width="80" Height="32"
+                                Command="{Binding SaveDetailCommand}"/>
+                        <Button Content="Cancel" Width="80" Height="32" Margin="8,0,0,0"
+                                Command="{Binding CancelDetailCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>
