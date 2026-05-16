@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
 using JxcApi.Data;
 using JxcApi.Models;
+using System.Drawing;
 
 namespace JxcApi.Controllers;
 
@@ -9,7 +11,17 @@ namespace JxcApi.Controllers;
 public class ReportsController : ControllerBase
 {
     private readonly AppDbContext _db;
+
+    static ReportsController()
+    {
+#pragma warning disable CS0618
+        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+#pragma warning restore CS0618
+    }
+
     public ReportsController(AppDbContext db) { _db = db; }
+
+    // ──────────────────────────── Action endpoints ────────────────────────────
 
     /// <summary>
     /// GET api/reports/purchase-summary — Purchase summary grouped by supplier and product
@@ -19,6 +31,122 @@ public class ReportsController : ControllerBase
         [FromQuery] DateTime? startDate,
         [FromQuery] DateTime? endDate,
         [FromQuery] int? supplierId)
+    {
+        return await GetPurchaseSummaryData(startDate, endDate, supplierId);
+    }
+
+    /// <summary>
+    /// GET api/reports/sales-summary — Sales summary grouped by customer and product
+    /// </summary>
+    [HttpGet("sales-summary")]
+    public async Task<List<SalesSummaryItem>> SalesSummary(
+        [FromQuery] DateTime? startDate,
+        [FromQuery] DateTime? endDate,
+        [FromQuery] int? customerId)
+    {
+        return await GetSalesSummaryData(startDate, endDate, customerId);
+    }
+
+    /// <summary>
+    /// GET api/reports/sales-profit — Aggregate sales profit analysis
+    /// </summary>
+    [HttpGet("sales-profit")]
+    public async Task<SalesProfitReport> SalesProfit(
+        [FromQuery] DateTime? startDate,
+        [FromQuery] DateTime? endDate)
+    {
+        return await GetSalesProfitData(startDate, endDate);
+    }
+
+    /// <summary>
+    /// GET api/reports/inventory-monthly — Monthly inventory movement report
+    /// </summary>
+    [HttpGet("inventory-monthly")]
+    public async Task<List<InventoryMonthlyItem>> InventoryMonthly(
+        [FromQuery] int? warehouseId,
+        [FromQuery] int year,
+        [FromQuery] int month)
+    {
+        return await GetInventoryMonthlyData(warehouseId, year, month);
+    }
+
+    /// <summary>
+    /// GET api/reports/receivables — Customer accounts receivable
+    /// </summary>
+    [HttpGet("receivables")]
+    public async Task<List<ReceivableItem>> Receivables()
+    {
+        return await GetReceivablesData();
+    }
+
+    /// <summary>
+    /// GET api/reports/payables — Supplier accounts payable
+    /// </summary>
+    [HttpGet("payables")]
+    public async Task<List<PayableItem>> Payables()
+    {
+        return await GetPayablesData();
+    }
+
+    // ──────────────────────────── Excel Export ────────────────────────────
+
+    /// <summary>
+    /// GET api/reports/export/{reportType} — Export report to Excel (.xlsx)
+    /// reportType: purchase | sales | profit | inventory | receivables | payables
+    /// </summary>
+    [HttpGet("export/{reportType}")]
+    public async Task<IActionResult> Export(
+        string reportType,
+        [FromQuery] DateTime? startDate,
+        [FromQuery] DateTime? endDate,
+        [FromQuery] int? supplierId,
+        [FromQuery] int? customerId,
+        [FromQuery] int? warehouseId,
+        [FromQuery] int? year,
+        [FromQuery] int? month)
+    {
+        using var package = new ExcelPackage();
+
+        var ws = package.Workbook.Worksheets.Add("Report");
+
+        switch (reportType.ToLower())
+        {
+            case "purchase":
+                await ExportPurchaseAsync(ws, startDate, endDate, supplierId);
+                break;
+            case "sales":
+                await ExportSalesAsync(ws, startDate, endDate, customerId);
+                break;
+            case "profit":
+                await ExportProfitAsync(ws, startDate, endDate);
+                break;
+            case "inventory":
+                if (!year.HasValue || !month.HasValue)
+                    return BadRequest("year and month are required for inventory report");
+                await ExportInventoryAsync(ws, warehouseId, year.Value, month.Value);
+                break;
+            case "receivables":
+                await ExportReceivablesAsync(ws);
+                break;
+            case "payables":
+                await ExportPayablesAsync(ws);
+                break;
+            default:
+                return BadRequest($"Unknown report type: {reportType}. Valid types: purchase, sales, profit, inventory, receivables, payables");
+        }
+
+        var stream = new MemoryStream();
+        await package.SaveAsAsync(stream);
+        stream.Position = 0;
+        return File(stream,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"{reportType}-report.xlsx");
+    }
+
+    // ──────────────────────────── Private query methods ────────────────────────────
+
+    private async Task<List<PurchaseSummaryItem>> GetPurchaseSummaryData(
+        DateTime? startDate, DateTime? endDate, int? supplierId)
     {
         var query = _db.Orders
             .Where(o => o.OrderType == 0 && o.Status >= 2);
@@ -51,14 +179,8 @@ public class ReportsController : ControllerBase
         return result;
     }
 
-    /// <summary>
-    /// GET api/reports/sales-summary — Sales summary grouped by customer and product
-    /// </summary>
-    [HttpGet("sales-summary")]
-    public async Task<List<SalesSummaryItem>> SalesSummary(
-        [FromQuery] DateTime? startDate,
-        [FromQuery] DateTime? endDate,
-        [FromQuery] int? customerId)
+    private async Task<List<SalesSummaryItem>> GetSalesSummaryData(
+        DateTime? startDate, DateTime? endDate, int? customerId)
     {
         var query = _db.Orders
             .Where(o => o.OrderType == 1 && o.Status >= 2);
@@ -93,13 +215,8 @@ public class ReportsController : ControllerBase
         return result;
     }
 
-    /// <summary>
-    /// GET api/reports/sales-profit — Aggregate sales profit analysis
-    /// </summary>
-    [HttpGet("sales-profit")]
-    public async Task<SalesProfitReport> SalesProfit(
-        [FromQuery] DateTime? startDate,
-        [FromQuery] DateTime? endDate)
+    private async Task<SalesProfitReport> GetSalesProfitData(
+        DateTime? startDate, DateTime? endDate)
     {
         var query = _db.Orders
             .Where(o => o.OrderType == 1 && o.Status >= 2);
@@ -134,14 +251,8 @@ public class ReportsController : ControllerBase
         return data;
     }
 
-    /// <summary>
-    /// GET api/reports/inventory-monthly — Monthly inventory movement report
-    /// </summary>
-    [HttpGet("inventory-monthly")]
-    public async Task<List<InventoryMonthlyItem>> InventoryMonthly(
-        [FromQuery] int? warehouseId,
-        [FromQuery] int year,
-        [FromQuery] int month)
+    private async Task<List<InventoryMonthlyItem>> GetInventoryMonthlyData(
+        int? warehouseId, int year, int month)
     {
         var monthStart = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
         var monthEnd = monthStart.AddMonths(1);
@@ -203,11 +314,7 @@ public class ReportsController : ControllerBase
         return result;
     }
 
-    /// <summary>
-    /// GET api/reports/receivables — Customer accounts receivable
-    /// </summary>
-    [HttpGet("receivables")]
-    public async Task<List<ReceivableItem>> Receivables()
+    private async Task<List<ReceivableItem>> GetReceivablesData()
     {
         var result = await _db.Orders
             .Where(o => o.OrderType == 1 && o.Status >= 2)
@@ -228,11 +335,7 @@ public class ReportsController : ControllerBase
         return result;
     }
 
-    /// <summary>
-    /// GET api/reports/payables — Supplier accounts payable
-    /// </summary>
-    [HttpGet("payables")]
-    public async Task<List<PayableItem>> Payables()
+    private async Task<List<PayableItem>> GetPayablesData()
     {
         var result = await _db.Orders
             .Where(o => o.OrderType == 0 && o.Status >= 2)
@@ -251,6 +354,142 @@ public class ReportsController : ControllerBase
             .ToListAsync();
 
         return result;
+    }
+
+    // ──────────────────────────── Private export helpers ────────────────────────────
+
+    private async Task ExportPurchaseAsync(ExcelWorksheet ws, DateTime? startDate, DateTime? endDate, int? supplierId)
+    {
+        var data = await GetPurchaseSummaryData(startDate, endDate, supplierId);
+        var headers = new[] { "供应商", "商品编码", "商品名称", "采购数量", "采购金额", "订单数" };
+        WriteHeaders(ws, headers);
+
+        for (int i = 0; i < data.Count; i++)
+        {
+            var row = i + 2;
+            ws.Cells[row, 1].Value = data[i].SupplierName;
+            ws.Cells[row, 2].Value = data[i].ProductCode;
+            ws.Cells[row, 3].Value = data[i].ProductName;
+            ws.Cells[row, 4].Value = data[i].TotalQuantity;
+            ws.Cells[row, 5].Value = data[i].TotalAmount;
+            ws.Cells[row, 6].Value = data[i].OrderCount;
+        }
+        ws.Cells.AutoFitColumns();
+    }
+
+    private async Task ExportSalesAsync(ExcelWorksheet ws, DateTime? startDate, DateTime? endDate, int? customerId)
+    {
+        var data = await GetSalesSummaryData(startDate, endDate, customerId);
+        var headers = new[] { "客户名称", "商品编码", "商品名称", "销售数量", "销售金额", "成本", "利润", "订单数" };
+        WriteHeaders(ws, headers);
+
+        for (int i = 0; i < data.Count; i++)
+        {
+            var row = i + 2;
+            ws.Cells[row, 1].Value = data[i].CustomerName;
+            ws.Cells[row, 2].Value = data[i].ProductCode;
+            ws.Cells[row, 3].Value = data[i].ProductName;
+            ws.Cells[row, 4].Value = data[i].TotalQuantity;
+            ws.Cells[row, 5].Value = data[i].TotalAmount;
+            ws.Cells[row, 6].Value = data[i].TotalCost;
+            ws.Cells[row, 7].Value = data[i].Profit;
+            ws.Cells[row, 8].Value = data[i].OrderCount;
+        }
+        ws.Cells.AutoFitColumns();
+    }
+
+    private async Task ExportProfitAsync(ExcelWorksheet ws, DateTime? startDate, DateTime? endDate)
+    {
+        var data = await GetSalesProfitData(startDate, endDate);
+        var headers = new[] { "总收入", "总成本", "毛利", "毛利率(%)", "订单数" };
+        WriteHeaders(ws, headers);
+
+        ws.Cells[2, 1].Value = data.TotalRevenue;
+        ws.Cells[2, 2].Value = data.TotalCost;
+        ws.Cells[2, 3].Value = data.GrossProfit;
+        ws.Cells[2, 4].Value = data.GrossMargin;
+        ws.Cells[2, 5].Value = data.OrderCount;
+
+        // Format currency columns
+        ws.Cells[2, 1].Style.Numberformat.Format = "#,##0.00";
+        ws.Cells[2, 2].Style.Numberformat.Format = "#,##0.00";
+        ws.Cells[2, 3].Style.Numberformat.Format = "#,##0.00";
+
+        ws.Cells.AutoFitColumns();
+    }
+
+    private async Task ExportInventoryAsync(ExcelWorksheet ws, int? warehouseId, int year, int month)
+    {
+        var data = await GetInventoryMonthlyData(warehouseId, year, month);
+        var headers = new[] { "商品编码", "商品名称", "规格", "单位", "期初数量", "入库数量", "出库数量", "期末数量" };
+        WriteHeaders(ws, headers);
+
+        for (int i = 0; i < data.Count; i++)
+        {
+            var row = i + 2;
+            ws.Cells[row, 1].Value = data[i].ProductCode;
+            ws.Cells[row, 2].Value = data[i].ProductName;
+            ws.Cells[row, 3].Value = data[i].Spec;
+            ws.Cells[row, 4].Value = data[i].Unit;
+            ws.Cells[row, 5].Value = data[i].BeginQuantity;
+            ws.Cells[row, 6].Value = data[i].InQuantity;
+            ws.Cells[row, 7].Value = data[i].OutQuantity;
+            ws.Cells[row, 8].Value = data[i].EndQuantity;
+        }
+        ws.Cells.AutoFitColumns();
+    }
+
+    private async Task ExportReceivablesAsync(ExcelWorksheet ws)
+    {
+        var data = await GetReceivablesData();
+        var headers = new[] { "客户ID", "客户名称", "销售总额", "已收款", "应收余额" };
+        WriteHeaders(ws, headers);
+
+        for (int i = 0; i < data.Count; i++)
+        {
+            var row = i + 2;
+            ws.Cells[row, 1].Value = data[i].CustomerId;
+            ws.Cells[row, 2].Value = data[i].CustomerName;
+            ws.Cells[row, 3].Value = data[i].TotalSales;
+            ws.Cells[row, 4].Value = data[i].TotalReceived;
+            ws.Cells[row, 5].Value = data[i].Balance;
+        }
+        ws.Cells.AutoFitColumns();
+    }
+
+    private async Task ExportPayablesAsync(ExcelWorksheet ws)
+    {
+        var data = await GetPayablesData();
+        var headers = new[] { "供应商ID", "供应商名称", "采购总额", "已付款", "应付余额" };
+        WriteHeaders(ws, headers);
+
+        for (int i = 0; i < data.Count; i++)
+        {
+            var row = i + 2;
+            ws.Cells[row, 1].Value = data[i].SupplierId;
+            ws.Cells[row, 2].Value = data[i].SupplierName;
+            ws.Cells[row, 3].Value = data[i].TotalPurchases;
+            ws.Cells[row, 4].Value = data[i].TotalPaid;
+            ws.Cells[row, 5].Value = data[i].Balance;
+        }
+        ws.Cells.AutoFitColumns();
+    }
+
+    /// <summary>
+    /// Writes formatted header row to the worksheet
+    /// </summary>
+    private static void WriteHeaders(ExcelWorksheet ws, string[] headers)
+    {
+        for (int i = 0; i < headers.Length; i++)
+        {
+            var cell = ws.Cells[1, i + 1];
+            cell.Value = headers[i];
+            cell.Style.Font.Bold = true;
+            cell.Style.Font.Size = 11;
+            cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+            cell.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+            cell.Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+        }
     }
 }
 
