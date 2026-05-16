@@ -43,3 +43,7 @@ C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\LoginWindo
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\LoginWindow.g.cs
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\App.baml
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ProductsPage.baml
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ProductsPage.g.cs
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\CustomersPage.baml
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\CustomersPage.g.cs

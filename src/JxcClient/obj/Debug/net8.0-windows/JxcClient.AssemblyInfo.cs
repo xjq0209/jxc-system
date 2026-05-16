@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JxcClient")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ff081d7fd4d48ed05eb3b57bcad15de4ea761891")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+569e0a5a6b6fb2980ba0a7a0dd283c70bf889b82")]
 [assembly: System.Reflection.AssemblyProductAttribute("JxcClient")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JxcClient")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
