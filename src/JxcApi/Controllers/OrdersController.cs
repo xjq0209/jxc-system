@@ -134,6 +134,101 @@ public class OrdersController : ControllerBase
         return Ok(order);
     }
 
+    [HttpPost("{id}/receive")]
+    public async Task<IActionResult> Receive(int id)
+    {
+        var order = await _db.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null) return NotFound();
+        if (order.Status != 2) return BadRequest(new { message = "Order must be approved first" });
+
+        // Phase 1: ensure all Inventory records exist
+        foreach (var item in order.Items)
+        {
+            var inv = await _db.Inventories
+                .FirstOrDefaultAsync(i => i.ProductId == item.ProductId && i.WarehouseId == order.WarehouseId);
+
+            if (inv == null)
+            {
+                inv = new Inventory
+                {
+                    ProductId = item.ProductId,
+                    WarehouseId = order.WarehouseId,
+                    Quantity = 0
+                };
+                _db.Inventories.Add(inv);
+            }
+        }
+        await _db.SaveChangesAsync(); // single save for all new Inventory records
+
+        // Phase 2: create InventoryLog entries and update quantities
+        foreach (var item in order.Items)
+        {
+            var inv = await _db.Inventories
+                .FirstAsync(i => i.ProductId == item.ProductId && i.WarehouseId == order.WarehouseId);
+
+            var log = new InventoryLog
+            {
+                ProductId = item.ProductId,
+                WarehouseId = order.WarehouseId,
+                OrderId = order.Id,
+                ChangeType = 0, // in
+                QuantityBefore = inv.Quantity,
+                QuantityChange = item.Quantity,
+                QuantityAfter = inv.Quantity + item.Quantity,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            inv.Quantity += item.Quantity;
+            _db.InventoryLogs.Add(log);
+        }
+
+        order.Status = 3; // completed
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Received successfully" });
+    }
+
+    [HttpPost("{id}/return")]
+    public async Task<IActionResult> Return(int id)
+    {
+        var order = await _db.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null) return NotFound();
+        if (order.Status != 3) return BadRequest(new { message = "Order must be received first" });
+
+        foreach (var item in order.Items)
+        {
+            var inv = await _db.Inventories
+                .FirstOrDefaultAsync(i => i.ProductId == item.ProductId && i.WarehouseId == order.WarehouseId);
+
+            if (inv == null || inv.Quantity < item.Quantity)
+                return BadRequest(new { message = $"Insufficient stock for product {item.ProductId}" });
+
+            var log = new InventoryLog
+            {
+                ProductId = item.ProductId,
+                WarehouseId = order.WarehouseId,
+                OrderId = order.Id,
+                ChangeType = 1, // out
+                QuantityBefore = inv.Quantity,
+                QuantityChange = item.Quantity,
+                QuantityAfter = inv.Quantity - item.Quantity,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            inv.Quantity -= item.Quantity;
+            _db.InventoryLogs.Add(log);
+        }
+
+        order.Status = 4; // returned
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Returned successfully" });
+    }
+
     private static async Task<string> GenerateCode(AppDbContext db, int orderType)
     {
         var today = DateTime.UtcNow.ToString("yyyyMMdd");

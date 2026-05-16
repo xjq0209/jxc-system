@@ -47,3 +47,7 @@ C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\Prod
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ProductsPage.g.cs
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\CustomersPage.baml
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\CustomersPage.g.cs
+c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ContractsPage.baml
+c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ContractTemplatesPage.baml
+c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ContractsPage.g.cs
+c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ContractTemplatesPage.g.cs
