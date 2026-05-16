@@ -51,4 +51,11 @@ public class ApiClient
         var response = await _http.DeleteAsync(url);
         response.EnsureSuccessStatusCode();
     }
+
+    public async Task<byte[]> GetByteArrayAsync(string url)
+    {
+        var response = await _http.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsByteArrayAsync();
+    }
 }

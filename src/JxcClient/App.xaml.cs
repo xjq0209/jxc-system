@@ -16,6 +16,8 @@ public partial class App : Application
             c.BaseAddress = new Uri("http://localhost:5000"));
         sc.AddSingleton<LoginViewModel>();
         sc.AddSingleton<MainViewModel>();
+        sc.AddSingleton<ContractTemplatesViewModel>();
+        sc.AddSingleton<ContractsViewModel>();
         _services = sc.BuildServiceProvider();
     }
 

@@ -1,0 +1,110 @@
+<UserControl x:Class="JxcClient.Views.ContractTemplatesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBox Width="200" Height="32" FontSize="14"
+                     Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Content="Search" Width="72" Height="32" Margin="8,0"
+                    Command="{Binding SearchCommand}"/>
+            <Button Content="Add" Width="72" Height="32" Command="{Binding AddCommand}"/>
+            <Button Content="Edit" Width="72" Height="32" Margin="8,0"
+                    Command="{Binding EditCommand}"/>
+            <Button Content="Delete" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
+        </StackPanel>
+
+        <!-- DataGrid -->
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Templates}"
+                  SelectedItem="{Binding SelectedTemplate}" AutoGenerateColumns="False"
+                  IsReadOnly="True" SelectionMode="Single">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="240"/>
+                <DataGridTemplateColumn Header="Type" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Sales"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Type}" Value="1">
+                                                <Setter Property="Text" Value="Purchase"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Active" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsActive}" IsEnabled="False"
+                                      HorizontalAlignment="Center"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Edit overlay -->
+        <Border Grid.Row="1" Background="#80000000"
+                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+            <Border Background="White" Width="600" Height="560" CornerRadius="8"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="24">
+                    <StackPanel>
+                        <TextBlock Text="{Binding EditTemplate.Id, StringFormat='Template #{0}'}"
+                                   FontSize="18" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                        <TextBlock Text="Name"/>
+                        <TextBox Height="30" Text="{Binding EditTemplate.Name}"/>
+
+                        <TextBlock Text="Type" Margin="0,8,0,0"/>
+                        <ComboBox Height="30" SelectedValue="{Binding EditTemplate.Type}"
+                                  SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Sales">
+                                <ComboBoxItem.Tag>
+                                    <sys:Int32>0</sys:Int32>
+                                </ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="Purchase">
+                                <ComboBoxItem.Tag>
+                                    <sys:Int32>1</sys:Int32>
+                                </ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                        </ComboBox>
+
+                        <TextBlock Text="Is Active" Margin="0,8,0,0"/>
+                        <CheckBox IsChecked="{Binding EditTemplate.IsActive}" Height="30"
+                                  VerticalAlignment="Center"/>
+
+                        <TextBlock Text="Content" Margin="0,8,0,0"/>
+                        <TextBox Height="300" Text="{Binding EditTemplate.Content}"
+                                 TextWrapping="Wrap" AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                    Margin="0,12,0,0">
+                            <Button Content="Save" Width="80" Height="32"
+                                    Command="{Binding SaveCommand}"/>
+                            <Button Content="Cancel" Width="80" Height="32" Margin="8,0,0,0"
+                                    Command="{Binding CancelCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>
