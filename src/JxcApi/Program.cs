@@ -41,6 +41,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseMiddleware<JxcApi.Middleware.PermissionMiddleware>();
+app.UseMiddleware<JxcApi.Middleware.AuditMiddleware>();
 
 app.MapControllers();
 
