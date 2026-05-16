@@ -242,16 +242,6 @@ public class ContractProductLineDto
     public decimal Amount { get; set; }
 }
 
-public class CustomerLiteDto
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = "";
-
-    public override bool Equals(object? obj) =>
-        obj is CustomerLiteDto other && other.Id == Id;
-    public override int GetHashCode() => Id.GetHashCode();
-}
-
 public class ProductLiteDto
 {
     public int Id { get; set; }
