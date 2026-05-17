@@ -38,6 +38,12 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        DispatcherUnhandledException += (s, ex) =>
+        {
+            MessageBox.Show("Unhandled: " + ex.Exception.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            ex.Handled = true;
+        };
+
         try
         {
             var loginVm = Services.GetRequiredService<LoginViewModel>();
