@@ -83,7 +83,7 @@ public partial class App : Application
         try
         {
             using var c = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
-            var r = c.GetAsync("http://localhost:5090/swagger/index.html").Result;
+            var r = c.GetAsync("http://localhost:5090/api/health").Result;
             if (r.IsSuccessStatusCode) return true; // Already running
         }
         catch { /* Not running, need to start */ }
@@ -117,7 +117,7 @@ public partial class App : Application
             try
             {
                 using var c = new HttpClient { Timeout = TimeSpan.FromSeconds(1) };
-                var r = c.GetAsync("http://localhost:5090/swagger/index.html").Result;
+                var r = c.GetAsync("http://localhost:5090/api/health").Result;
                 if (r.IsSuccessStatusCode) return true;
             }
             catch { Thread.Sleep(500); }

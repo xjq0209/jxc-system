@@ -10,8 +10,9 @@ public class PermissionMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        // Skip auth endpoints
-        if (context.Request.Path.StartsWithSegments("/api/auth"))
+        // Skip auth endpoints and health check
+        if (context.Request.Path.StartsWithSegments("/api/auth") ||
+            context.Request.Path.StartsWithSegments("/api/health"))
         {
             await _next(context);
             return;

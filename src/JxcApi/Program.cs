@@ -6,6 +6,7 @@ using JxcApi.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Environment.EnvironmentName = "Development";
 builder.WebHost.UseUrls("http://localhost:5090");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
