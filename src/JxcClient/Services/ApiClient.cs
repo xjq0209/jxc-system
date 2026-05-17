@@ -9,6 +9,10 @@ public class ApiClient
 {
     private static HttpClient _http = null!;
     private static string? _token;
+    private static readonly System.Text.Json.JsonSerializerOptions _jsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
     public static string? CurrentRole { get; set; }
 
     public ApiClient()
@@ -40,7 +44,7 @@ public class ApiClient
         EnsureAuth();
         var response = await _http.GetAsync(url);
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<T>();
+        return await response.Content.ReadFromJsonAsync<T>(_jsonOptions);
     }
 
     public async Task<List<T>> GetListAsync<T>(string url)
@@ -53,7 +57,7 @@ public class ApiClient
         EnsureAuth();
         var response = await _http.PostAsJsonAsync(url, data);
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<T>();
+        return await response.Content.ReadFromJsonAsync<T>(_jsonOptions);
     }
 
     public async Task PutAsync(string url, object data)
