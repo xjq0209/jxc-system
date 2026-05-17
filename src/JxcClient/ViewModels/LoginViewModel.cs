@@ -15,6 +15,7 @@ public partial class LoginViewModel : ObservableObject
 
     public event Action? LoginSucceeded;
 
+    public bool IsLoggedIn { get; private set; }
     public string? CurrentRole => ApiClient.CurrentRole;
 
     public LoginViewModel(ApiClient api) { _api = api; }
@@ -32,6 +33,7 @@ public partial class LoginViewModel : ObservableObject
             {
                 _api.SetToken(result.Token);
                 ApiClient.CurrentRole = result.Role;
+                IsLoggedIn = true;
                 LoginSucceeded?.Invoke();
             }
         }

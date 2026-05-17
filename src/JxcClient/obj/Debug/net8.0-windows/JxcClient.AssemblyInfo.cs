@@ -10,12 +10,12 @@
 using System;
 using System.Reflection;
 
-[assembly: System.Reflection.AssemblyCompanyAttribute("JxcClient")]
+[assembly: System.Reflection.AssemblyCompanyAttribute("进销存管理系统")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+86d1119db103afa1e77a28e17b420ad6cc7465da")]
-[assembly: System.Reflection.AssemblyProductAttribute("JxcClient")]
-[assembly: System.Reflection.AssemblyTitleAttribute("JxcClient")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fbeaf800531967eef609a93c6bebe1be7f6a8e18")]
+[assembly: System.Reflection.AssemblyProductAttribute("进销存管理系统")]
+[assembly: System.Reflection.AssemblyTitleAttribute("进销存管理系统")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
 [assembly: System.Runtime.Versioning.TargetPlatformAttribute("Windows7.0")]
 [assembly: System.Runtime.Versioning.SupportedOSPlatformAttribute("Windows7.0")]
