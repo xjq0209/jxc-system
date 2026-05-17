@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("进销存管理系统")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8472df6d8c1ef3f9f4be346c72978e51c5da35d9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c2a4c88cfb7e07354b65816f714b287d17ca10b8")]
 [assembly: System.Reflection.AssemblyProductAttribute("进销存管理系统")]
 [assembly: System.Reflection.AssemblyTitleAttribute("进销存管理系统")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

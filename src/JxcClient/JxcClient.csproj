@@ -16,4 +16,11 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.18.0" />
   </ItemGroup>
 
+  <Target Name="CopyApiFiles" AfterTargets="Build">
+    <ItemGroup>
+      <ApiFiles Include="$(SolutionDir)src\JxcApi\bin\Debug\net8.0\*" Exclude="$(SolutionDir)src\JxcApi\bin\Debug\net8.0\JxcApi.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ApiFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

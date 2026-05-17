@@ -88,17 +88,13 @@ public partial class App : Application
         }
         catch { /* Not running, need to start */ }
 
-        // Navigate from client bin to API bin:
-        // bin/Debug/net8.0-windows -> 4 levels up -> src -> JxcApi/bin/Debug/net8.0
-        var clientDir = AppDomain.CurrentDomain.BaseDirectory;
-        var apiDir = Path.GetFullPath(Path.Combine(clientDir,
-            "..", "..", "..", "..", "JxcApi", "bin", "Debug", "net8.0"));
-        var apiExe = Path.Combine(apiDir, "JxcApi.exe");
+        // Look for API exe in same directory as client
+        var apiExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "JxcApi.exe");
 
         if (!File.Exists(apiExe))
         {
-            MessageBox.Show("API not found:\n" + apiExe, "Error",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("JxcApi.exe not found in:\n" + AppDomain.CurrentDomain.BaseDirectory,
+                "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
 
@@ -107,7 +103,7 @@ public partial class App : Application
             StartInfo = new ProcessStartInfo
             {
                 FileName = apiExe,
-                WorkingDirectory = apiDir,
+                WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden
@@ -128,7 +124,7 @@ public partial class App : Application
         }
 
         // If we get here, API didn't start
-        var errorMsg = "API failed to start.\nPath: " + apiExe + "\nWorkingDir: " + apiDir;
+        var errorMsg = "API failed to start.\nDir: " + AppDomain.CurrentDomain.BaseDirectory;
         try
         {
             if (_apiProcess.HasExited)
