@@ -1004,13 +1004,13 @@
     "C:\\Users\\xjq\\.nuget\\packages\\": {}
   },
   "project": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\JxcClient.csproj",
+      "projectUniqueName": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\JxcClient.csproj",
       "projectName": "进销存管理系统",
-      "projectPath": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\JxcClient.csproj",
+      "projectPath": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\JxcClient.csproj",
       "packagesPath": "C:\\Users\\xjq\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\obj\\",
+      "outputPath": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\xjq\\AppData\\Roaming\\NuGet\\NuGet.Config"

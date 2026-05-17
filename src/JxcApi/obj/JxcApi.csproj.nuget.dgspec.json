@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj": {}
+    "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj": {}
   },
   "projects": {
-    "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj": {
+    "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj",
+        "projectUniqueName": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj",
         "projectName": "JxcApi",
-        "projectPath": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj",
+        "projectPath": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\JxcApi.csproj",
         "packagesPath": "C:\\Users\\xjq\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\obj\\",
+        "outputPath": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcApi\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\xjq\\AppData\\Roaming\\NuGet\\NuGet.Config"

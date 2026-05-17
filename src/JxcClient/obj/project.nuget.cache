@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "t0yMaP0LMJI=",
+  "dgSpecHash": "vhzGHtcjZNk=",
   "success": true,
-  "projectFilePath": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\JxcClient.csproj",
+  "projectFilePath": "c:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\JxcClient.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\xjq\\.nuget\\packages\\communitytoolkit.mvvm\\8.4.2\\communitytoolkit.mvvm.8.4.2.nupkg.sha512",
     "C:\\Users\\xjq\\.nuget\\packages\\microsoft.extensions.configuration\\8.0.0\\microsoft.extensions.configuration.8.0.0.nupkg.sha512",
