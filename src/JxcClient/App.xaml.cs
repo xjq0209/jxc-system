@@ -11,22 +11,30 @@ public partial class App : Application
 
     public App()
     {
-        var sc = new ServiceCollection();
-        sc.AddHttpClient<ApiClient>(c =>
-            c.BaseAddress = new Uri("http://localhost:5090"));
-        sc.AddSingleton<LoginViewModel>();
-        sc.AddSingleton<MainViewModel>();
-        sc.AddSingleton<ProductsViewModel>();
-        sc.AddSingleton<CustomersViewModel>();
-        sc.AddSingleton<ContractTemplatesViewModel>();
-        sc.AddSingleton<ContractsViewModel>();
-        sc.AddSingleton<PurchaseOrdersViewModel>();
-        sc.AddSingleton<SalesOrdersViewModel>();
-        sc.AddSingleton<InventoryViewModel>();
-        sc.AddSingleton<StockChecksViewModel>();
-        sc.AddSingleton<ReportsViewModel>();
-        sc.AddSingleton<AuditLogsViewModel>();
-        Services = sc.BuildServiceProvider();
+        try
+        {
+            var sc = new ServiceCollection();
+            sc.AddHttpClient<ApiClient>(c =>
+                c.BaseAddress = new Uri("http://localhost:5090"));
+            sc.AddSingleton<LoginViewModel>();
+            sc.AddSingleton<MainViewModel>();
+            sc.AddSingleton<ProductsViewModel>();
+            sc.AddSingleton<CustomersViewModel>();
+            sc.AddSingleton<ContractTemplatesViewModel>();
+            sc.AddSingleton<ContractsViewModel>();
+            sc.AddSingleton<PurchaseOrdersViewModel>();
+            sc.AddSingleton<SalesOrdersViewModel>();
+            sc.AddSingleton<InventoryViewModel>();
+            sc.AddSingleton<StockChecksViewModel>();
+            sc.AddSingleton<ReportsViewModel>();
+            sc.AddSingleton<AuditLogsViewModel>();
+            Services = sc.BuildServiceProvider();
+        }
+        catch (Exception ex)
+        {
+            System.IO.File.WriteAllText("client-crash.log", ex.ToString());
+            MessageBox.Show("App Init Error:\n" + ex.ToString(), "Fatal", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     protected override void OnStartup(StartupEventArgs e)
