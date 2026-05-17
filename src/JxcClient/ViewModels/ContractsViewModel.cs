@@ -117,7 +117,6 @@ public partial class ContractsViewModel : ObservableObject
     {
         // Sync dropdown selections to edit DTO
         EditContract.CustomerId = SelectedCustomer?.Id ?? 0;
-        EditContract.CustomerName = SelectedCustomer?.Name ?? "";
         EditContract.TemplateId = SelectedTemplate?.Id ?? 0;
 
         // Serialize product lines and recalculate total

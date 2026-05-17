@@ -5,7 +5,7 @@ using JxcApi.Models;
 
 namespace JxcApi.Controllers;
 
-[ApiController, Route("api/[controller]")]
+[ApiController, Route("api/contract-templates")]
 public class ContractTemplatesController : ControllerBase
 {
     private readonly AppDbContext _db;

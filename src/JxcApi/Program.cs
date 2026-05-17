@@ -108,6 +108,71 @@ using (var scope = app.Services.CreateScope())
         );
         db.SaveChanges();
     }
+
+    if (!db.ContractTemplates.Any())
+    {
+        db.ContractTemplates.AddRange(
+            new JxcApi.Models.ContractTemplate
+            {
+                Name = "标准销售合同",
+                Type = 0,
+                Content = @"销售合同
+
+合同编号：{{ContractCode}}
+
+甲方（供方）：________________
+乙方（需方）：{{CustomerName}}
+税号：{{CustomerTaxNo}}
+地址：{{CustomerAddress}}
+联系人：{{CustomerContact}}  电话：{{CustomerPhone}}
+开户行：{{BankName}}  账号：{{BankAccount}}
+
+经甲乙双方协商一致，就以下商品达成购销协议：
+
+{{ProductTable}}
+
+合同总金额：¥{{TotalAmount}}
+
+签订日期：{{SignDate}}
+开始日期：{{StartDate}}
+结束日期：{{EndDate}}
+
+甲方签字：___________  乙方签字：___________
+日期：___________      日期：___________",
+                IsActive = true
+            },
+            new JxcApi.Models.ContractTemplate
+            {
+                Name = "标准采购合同",
+                Type = 1,
+                Content = @"采购合同
+
+合同编号：{{ContractCode}}
+
+甲方（采购方）：________________
+乙方（供应方）：{{CustomerName}}
+税号：{{CustomerTaxNo}}
+地址：{{CustomerAddress}}
+联系人：{{CustomerContact}}  电话：{{CustomerPhone}}
+开户行：{{BankName}}  账号：{{BankAccount}}
+
+经甲乙双方协商一致，就以下商品达成采购协议：
+
+{{ProductTable}}
+
+合同总金额：¥{{TotalAmount}}
+
+签订日期：{{SignDate}}
+开始日期：{{StartDate}}
+结束日期：{{EndDate}}
+
+甲方签字：___________  乙方签字：___________
+日期：___________      日期：___________",
+                IsActive = true
+            }
+        );
+        db.SaveChanges();
+    }
 }
 
 app.Run();

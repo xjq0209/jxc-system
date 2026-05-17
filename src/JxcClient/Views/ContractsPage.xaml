@@ -1,7 +1,7 @@
 <UserControl x:Class="JxcClient.Views.ContractsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+             >
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </UserControl.Resources>
@@ -79,18 +79,9 @@
 
                         <!-- Type -->
                         <TextBlock Text="类型" Margin="0,8,0,0"/>
-                        <ComboBox Height="30" SelectedValue="{Binding EditContract.Type}"
-                                  SelectedValuePath="Tag">
-                            <ComboBoxItem Content="销售合同">
-                                <ComboBoxItem.Tag>
-                                    <sys:Int32>0</sys:Int32>
-                                </ComboBoxItem.Tag>
-                            </ComboBoxItem>
-                            <ComboBoxItem Content="采购合同">
-                                <ComboBoxItem.Tag>
-                                    <sys:Int32>1</sys:Int32>
-                                </ComboBoxItem.Tag>
-                            </ComboBoxItem>
+                        <ComboBox Height="30" SelectedIndex="{Binding EditContract.Type}">
+                            <ComboBoxItem Content="销售合同"/>
+                            <ComboBoxItem Content="采购合同"/>
                         </ComboBox>
 
                         <!-- Customer ComboBox -->
@@ -145,20 +136,11 @@
 
                         <!-- Status -->
                         <TextBlock Text="状态" Margin="0,8,0,0"/>
-                        <ComboBox Height="30" SelectedValue="{Binding EditContract.Status}"
-                                  SelectedValuePath="Tag">
-                            <ComboBoxItem Content="草稿">
-                                <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
-                            </ComboBoxItem>
-                            <ComboBoxItem Content="已签">
-                                <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
-                            </ComboBoxItem>
-                            <ComboBoxItem Content="执行中">
-                                <ComboBoxItem.Tag><sys:Int32>2</sys:Int32></ComboBoxItem.Tag>
-                            </ComboBoxItem>
-                            <ComboBoxItem Content="完成">
-                                <ComboBoxItem.Tag><sys:Int32>3</sys:Int32></ComboBoxItem.Tag>
-                            </ComboBoxItem>
+                        <ComboBox Height="30" SelectedIndex="{Binding EditContract.Status}">
+                            <ComboBoxItem Content="草稿"/>
+                            <ComboBoxItem Content="已签"/>
+                            <ComboBoxItem Content="执行中"/>
+                            <ComboBoxItem Content="完成"/>
                         </ComboBox>
 
                         <!-- Dates -->

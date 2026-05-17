@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +45,8 @@ public class ContractsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(Contract c)
     {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        c.CreatedBy = userIdClaim != null ? int.Parse(userIdClaim) : 1;
         c.Code = await GenerateCode(_db);
         c.CreatedAt = DateTime.UtcNow;
         _db.Contracts.Add(c);

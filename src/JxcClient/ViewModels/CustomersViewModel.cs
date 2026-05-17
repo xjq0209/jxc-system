@@ -16,6 +16,12 @@ public partial class CustomersViewModel : ObservableObject
     [ObservableProperty] private string _searchKeyword = "";
     [ObservableProperty] private int? _filterType;
 
+    public int FilterTypeIndex
+    {
+        get => FilterType switch { null => 0, 0 => 1, 1 => 2, _ => 0 };
+        set => FilterType = value switch { 0 => null, 1 => 0, 2 => 1, _ => null };
+    }
+
     public CustomersViewModel(ApiClient api) { _api = api; }
 
     [RelayCommand]
