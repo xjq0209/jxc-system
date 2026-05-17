@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JxcClient.Services;
+using JxcClient.Views;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace JxcClient.ViewModels;
 
@@ -11,7 +13,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private object? _currentPage;
     [ObservableProperty] private string _pageTitle = "首页";
 
-    // Role-based menu visibility
     [ObservableProperty] private string _role = "";
     [ObservableProperty] private bool _canManageProducts = true;
     [ObservableProperty] private bool _canManageCustomers = true;
@@ -65,12 +66,68 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    [RelayCommand] private void NavigateHome() { CurrentPage = null; PageTitle = "首页"; }
-    [RelayCommand] private void NavigateProducts() { PageTitle = "商品管理"; }
-    [RelayCommand] private void NavigateCustomers() { PageTitle = "客户/供应商"; }
-    [RelayCommand] private void NavigateContracts() { PageTitle = "合同管理"; }
-    [RelayCommand] private void NavigatePurchase() { PageTitle = "进货管理"; }
-    [RelayCommand] private void NavigateSales() { PageTitle = "销售管理"; }
-    [RelayCommand] private void NavigateInventory() { PageTitle = "库存管理"; }
-    [RelayCommand] private void NavigateReports() { PageTitle = "财务报表"; }
+    [RelayCommand]
+    private void NavigateHome() { CurrentPage = null; PageTitle = "首页"; }
+
+    [RelayCommand]
+    private void NavigateProducts()
+    {
+        var vm = App.Services.GetRequiredService<ProductsViewModel>();
+        vm.LoadCommand.Execute(null);
+        CurrentPage = new ProductsPage { DataContext = vm };
+        PageTitle = "商品管理";
+    }
+
+    [RelayCommand]
+    private void NavigateCustomers()
+    {
+        var vm = App.Services.GetRequiredService<CustomersViewModel>();
+        vm.LoadCommand.Execute(null);
+        CurrentPage = new CustomersPage { DataContext = vm };
+        PageTitle = "客户/供应商";
+    }
+
+    [RelayCommand]
+    private void NavigateContracts()
+    {
+        var vm = App.Services.GetRequiredService<ContractsViewModel>();
+        vm.LoadCommand.Execute(null);
+        CurrentPage = new ContractsPage { DataContext = vm };
+        PageTitle = "合同管理";
+    }
+
+    [RelayCommand]
+    private void NavigatePurchase()
+    {
+        var vm = App.Services.GetRequiredService<PurchaseOrdersViewModel>();
+        vm.LoadCommand.Execute(null);
+        CurrentPage = new PurchaseOrdersPage { DataContext = vm };
+        PageTitle = "进货管理";
+    }
+
+    [RelayCommand]
+    private void NavigateSales()
+    {
+        var vm = App.Services.GetRequiredService<SalesOrdersViewModel>();
+        vm.LoadCommand.Execute(null);
+        CurrentPage = new SalesOrdersPage { DataContext = vm };
+        PageTitle = "销售管理";
+    }
+
+    [RelayCommand]
+    private void NavigateInventory()
+    {
+        var vm = App.Services.GetRequiredService<InventoryViewModel>();
+        vm.LoadCommand.Execute(null);
+        CurrentPage = new InventoryPage { DataContext = vm };
+        PageTitle = "库存管理";
+    }
+
+    [RelayCommand]
+    private void NavigateReports()
+    {
+        var vm = App.Services.GetRequiredService<ReportsViewModel>();
+        CurrentPage = new ReportsPage { DataContext = vm };
+        PageTitle = "财务报表";
+    }
 }

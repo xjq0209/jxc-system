@@ -7,7 +7,7 @@ namespace JxcClient;
 
 public partial class App : Application
 {
-    private readonly ServiceProvider _services;
+    public static ServiceProvider Services { get; private set; } = null!;
 
     public App()
     {
@@ -16,6 +16,8 @@ public partial class App : Application
             c.BaseAddress = new Uri("http://localhost:5090"));
         sc.AddSingleton<LoginViewModel>();
         sc.AddSingleton<MainViewModel>();
+        sc.AddSingleton<ProductsViewModel>();
+        sc.AddSingleton<CustomersViewModel>();
         sc.AddSingleton<ContractTemplatesViewModel>();
         sc.AddSingleton<ContractsViewModel>();
         sc.AddSingleton<PurchaseOrdersViewModel>();
@@ -24,17 +26,17 @@ public partial class App : Application
         sc.AddSingleton<StockChecksViewModel>();
         sc.AddSingleton<ReportsViewModel>();
         sc.AddSingleton<AuditLogsViewModel>();
-        _services = sc.BuildServiceProvider();
+        Services = sc.BuildServiceProvider();
     }
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        var loginVm = _services.GetRequiredService<LoginViewModel>();
+        var loginVm = Services.GetRequiredService<LoginViewModel>();
         var loginWindow = new LoginWindow { DataContext = loginVm };
 
         loginVm.LoginSucceeded += () =>
         {
-            var mainVm = _services.GetRequiredService<MainViewModel>();
+            var mainVm = Services.GetRequiredService<MainViewModel>();
             var mainWindow = new MainWindow { DataContext = mainVm };
             mainWindow.Show();
             loginWindow.Close();
