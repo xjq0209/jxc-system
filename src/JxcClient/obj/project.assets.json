@@ -1004,7 +1004,7 @@
     "C:\\Users\\xjq\\.nuget\\packages\\": {}
   },
   "project": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "restore": {
       "projectUniqueName": "C:\\Users\\xjq\\Desktop\\进销存\\src\\JxcClient\\JxcClient.csproj",
       "projectName": "进销存管理系统",

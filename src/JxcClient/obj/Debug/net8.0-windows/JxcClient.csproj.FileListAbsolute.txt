@@ -63,3 +63,5 @@ C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.
 C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Binder.dll
 C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.ConfigurationExtensions.dll
 C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\TemplateParserPage.baml
+C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\TemplateParserPage.g.cs

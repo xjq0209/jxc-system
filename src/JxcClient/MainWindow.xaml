@@ -44,6 +44,8 @@
                 <Button Content="财务报表" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateReportsCommand}"
                         Visibility="{Binding CanViewReports, Converter={StaticResource BoolToVis}}"/>
+                <Button Content="模板识别" Style="{StaticResource NavButton}"
+                        Command="{Binding NavigateTemplatesCommand}"/>
             </StackPanel>
         </Border>
 

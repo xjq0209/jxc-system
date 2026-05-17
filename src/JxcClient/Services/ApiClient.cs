@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -83,5 +84,29 @@ public class ApiClient
         var response = await _http.GetAsync(url);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadAsStringAsync();
+    }
+
+    public async Task<T?> PostFileAsync<T>(string url, string filePath, string fileParam = "file")
+    {
+        EnsureAuth();
+        using var form = new MultipartFormDataContent();
+        var fileBytes = await File.ReadAllBytesAsync(filePath);
+        form.Add(new ByteArrayContent(fileBytes), fileParam, Path.GetFileName(filePath));
+        var response = await _http.PostAsync(url, form);
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        return System.Text.Json.JsonSerializer.Deserialize<T>(json,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+    }
+
+    public async Task<byte[]> PostFileGetBytesAsync(string url, string filePath, string fileParam = "file")
+    {
+        EnsureAuth();
+        using var form = new MultipartFormDataContent();
+        var fileBytes = await File.ReadAllBytesAsync(filePath);
+        form.Add(new ByteArrayContent(fileBytes), fileParam, Path.GetFileName(filePath));
+        var response = await _http.PostAsync(url, form);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsByteArrayAsync();
     }
 }

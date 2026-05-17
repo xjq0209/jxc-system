@@ -47,6 +47,10 @@
               "target": "Package",
               "version": "[4.2.0, )"
             },
+            "DocumentFormat.OpenXml": {
+              "target": "Package",
+              "version": "[3.*, )"
+            },
             "EPPlus": {
               "target": "Package",
               "version": "[8.5.4, )"

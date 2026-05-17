@@ -31,6 +31,7 @@ public partial class App : Application
             sc.AddSingleton<StockChecksViewModel>();
             sc.AddSingleton<ReportsViewModel>();
             sc.AddSingleton<AuditLogsViewModel>();
+            sc.AddSingleton<TemplateParserViewModel>();
             Services = sc.BuildServiceProvider();
         }
         catch (Exception ex)

@@ -139,4 +139,11 @@ public partial class MainViewModel : ObservableObject
         var vm = App.Services.GetRequiredService<ReportsViewModel>();
         return new ReportsPage { DataContext = vm };
     });
+
+    [RelayCommand]
+    private void NavigateTemplates() => SafeNavigate("模板识别", () =>
+    {
+        var vm = App.Services.GetRequiredService<TemplateParserViewModel>();
+        return new TemplateParserPage { DataContext = vm };
+    });
 }
