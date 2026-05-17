@@ -148,19 +148,16 @@
                         <ComboBox Height="30" SelectedValue="{Binding EditContract.Status}"
                                   SelectedValuePath="Tag">
                             <ComboBoxItem Content="草稿">
-                                <ComboBoxItem.Tag>draft</ComboBoxItem.Tag>
+                                <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
                             </ComboBoxItem>
                             <ComboBoxItem Content="已签">
-                                <ComboBoxItem.Tag>signed</ComboBoxItem.Tag>
+                                <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
                             </ComboBoxItem>
                             <ComboBoxItem Content="执行中">
-                                <ComboBoxItem.Tag>executing</ComboBoxItem.Tag>
+                                <ComboBoxItem.Tag><sys:Int32>2</sys:Int32></ComboBoxItem.Tag>
                             </ComboBoxItem>
                             <ComboBoxItem Content="完成">
-                                <ComboBoxItem.Tag>completed</ComboBoxItem.Tag>
-                            </ComboBoxItem>
-                            <ComboBoxItem Content="已取消">
-                                <ComboBoxItem.Tag>cancelled</ComboBoxItem.Tag>
+                                <ComboBoxItem.Tag><sys:Int32>3</sys:Int32></ComboBoxItem.Tag>
                             </ComboBoxItem>
                         </ComboBox>
 

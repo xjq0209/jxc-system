@@ -54,12 +54,20 @@ public partial class ContractsViewModel : ObservableObject
     [RelayCommand]
     private async Task Add()
     {
-        EditContract = new ContractDto();
-        EditProductLines = new ObservableCollection<ContractProductLineDto>();
-        SelectedCustomer = null;
-        SelectedTemplate = null;
-        await LoadReferences();
-        IsEditing = true;
+        try
+        {
+            EditContract = new ContractDto();
+            EditProductLines = new ObservableCollection<ContractProductLineDto>();
+            SelectedCustomer = null;
+            SelectedTemplate = null;
+            await LoadReferences();
+            IsEditing = true;
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show("打开新增失败: " + ex.Message, "错误",
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+        }
     }
 
     [RelayCommand]
@@ -226,7 +234,7 @@ public class ContractDto
     public string CustomerName { get; set; } = "";
     public string Products { get; set; } = "";
     public decimal TotalAmount { get; set; }
-    public string Status { get; set; } = "";
+    public int Status { get; set; }
     public DateTime? SignDate { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
