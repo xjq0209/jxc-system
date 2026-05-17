@@ -36,7 +36,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             File.WriteAllText("crash.log", ex.ToString());
-            MessageBox.Show("Init Error:\n" + ex.ToString(), "Fatal", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Error:\n" + ex.ToString(), "Fatal", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -49,8 +49,11 @@ public partial class App : Application
             ex.Handled = true;
         };
 
-        // Start API silently
-        StartApi();
+        if (!StartApi())
+        {
+            Shutdown();
+            return;
+        }
 
         try
         {
@@ -69,61 +72,55 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Startup Error: " + ex.ToString(), "Error",
+            MessageBox.Show("Error: " + ex.ToString(), "Error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
-    private void StartApi()
+    private bool StartApi()
     {
-        var apiDir = Path.GetFullPath(
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "src", "JxcApi", "bin", "Debug", "net8.0"));
-        var apiPath = Path.Combine(apiDir, "JxcApi.exe");
+        // Navigate from client bin to API bin:
+        // bin/Debug/net8.0-windows -> 4 levels up -> src -> JxcApi/bin/Debug/net8.0
+        var clientDir = AppDomain.CurrentDomain.BaseDirectory;
+        var apiDir = Path.GetFullPath(Path.Combine(clientDir,
+            "..", "..", "..", "..", "JxcApi", "bin", "Debug", "net8.0"));
+        var apiExe = Path.Combine(apiDir, "JxcApi.exe");
 
-        if (!File.Exists(apiPath))
+        if (!File.Exists(apiExe))
         {
-            // Fallback: try same directory as client
-            apiDir = AppDomain.CurrentDomain.BaseDirectory;
-            apiPath = Path.Combine(apiDir, "JxcApi.exe");
-        }
-
-        if (!File.Exists(apiPath))
-        {
-            MessageBox.Show("API not found: " + apiPath, "Error",
+            MessageBox.Show("API not found:\n" + apiExe, "Error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
+            return false;
         }
 
         _apiProcess = new Process
         {
             StartInfo = new ProcessStartInfo
             {
-                FileName = apiPath,
+                FileName = apiExe,
                 WorkingDirectory = apiDir,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden
             }
         };
-
         _apiProcess.Start();
 
         // Wait for API to be ready
-        var ready = false;
-        for (int i = 0; i < 30; i++)
+        for (int i = 0; i < 60; i++)
         {
             try
             {
-                using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(1) };
-                var response = client.GetAsync("http://localhost:5090/swagger/index.html").Result;
-                if (response.IsSuccessStatusCode) { ready = true; break; }
+                using var c = new HttpClient { Timeout = TimeSpan.FromSeconds(1) };
+                var r = c.GetAsync("http://localhost:5090/swagger/index.html").Result;
+                if (r.IsSuccessStatusCode) return true;
             }
             catch { Thread.Sleep(500); }
         }
 
-        if (!ready)
-            MessageBox.Show("API service failed to start.", "Warning",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show("API service failed to start.", "Error",
+            MessageBoxButton.OK, MessageBoxImage.Error);
+        return false;
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -1,7 +1,4 @@
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
-c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.dll
-c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Abstractions.dll
-c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Binder.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.Abstractions.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.dll
@@ -10,8 +7,6 @@ c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Abstractions.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.dll
-c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.ConfigurationExtensions.dll
-c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Abstractions.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
 c:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Logging.dll
@@ -51,11 +46,8 @@ c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\Repo
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\ReportsPage.g.cs
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\AuditLogsPage.baml
 c:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\Views\AuditLogsPage.g.cs
-C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\进销存管理系统_Content.g.cs
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\进销存管理系统_MarkupCompile.cache
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\进销存管理系统_MarkupCompile.lref
-C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\JxcApi.exe
-C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\JxcApi.dll
 C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\进销存管理系统.exe
 C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\进销存管理系统.deps.json
 C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\进销存管理系统.runtimeconfig.json
@@ -66,3 +58,8 @@ C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\进销存�
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\refint\进销存管理系统.dll
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\进销存管理系统.pdb
 C:\Users\xjq\Desktop\进销存\src\JxcClient\obj\Debug\net8.0-windows\ref\进销存管理系统.dll
+C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.dll
+C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Abstractions.dll
+C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Binder.dll
+C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+C:\Users\xjq\Desktop\进销存\src\JxcClient\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
