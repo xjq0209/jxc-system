@@ -21,27 +21,27 @@
             <StackPanel Margin="8,12">
                 <TextBlock Text="进销存系统" Foreground="White" FontSize="20"
                            FontWeight="Bold" Margin="8,0,8,20" HorizontalAlignment="Center"/>
-                <Button Content="Home" Style="{StaticResource NavButton}"
+                <Button Content="首页" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateHomeCommand}"/>
-                <Button Content="Products" Style="{StaticResource NavButton}"
+                <Button Content="商品管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateProductsCommand}"
                         Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="Customers" Style="{StaticResource NavButton}"
+                <Button Content="客户/供应商" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateCustomersCommand}"
                         Visibility="{Binding CanManageCustomers, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="Contracts" Style="{StaticResource NavButton}"
+                <Button Content="合同管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateContractsCommand}"
                         Visibility="{Binding CanManageContracts, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="Purchase" Style="{StaticResource NavButton}"
+                <Button Content="进货管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigatePurchaseCommand}"
                         Visibility="{Binding CanManagePurchase, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="Sales" Style="{StaticResource NavButton}"
+                <Button Content="销售管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateSalesCommand}"
                         Visibility="{Binding CanManageSales, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="Inventory" Style="{StaticResource NavButton}"
+                <Button Content="库存管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateInventoryCommand}"
                         Visibility="{Binding CanManageInventory, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="Reports" Style="{StaticResource NavButton}"
+                <Button Content="财务报表" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateReportsCommand}"
                         Visibility="{Binding CanViewReports, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
@@ -59,7 +59,7 @@
 
                 <ContentControl Grid.Row="1" Content="{Binding CurrentPage}"/>
 
-                <TextBlock Grid.Row="1" Text="Jxc Management System" FontSize="48"
+                <TextBlock Grid.Row="1" Text="进销存管理系统" FontSize="48"
                            Foreground="#bdc3c7" HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            Visibility="{Binding CurrentPage, Converter={StaticResource NullToVisibleConverter}}"/>

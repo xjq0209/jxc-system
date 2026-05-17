@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JxcApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b214fe6b89854aec9e4e07a58c0bac1692b18e05")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c13c85c08f00eba0b2f8db97fda87530884c26dc")]
 [assembly: System.Reflection.AssemblyProductAttribute("JxcApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JxcApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -25,13 +25,13 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel(ApiClient api)
     {
         _api = api;
-        ApplyRolePermissions(api.CurrentRole ?? "Admin");
+        ApplyRolePermissions(api.CurrentRole ?? "管理员");
     }
 
     private void ApplyRolePermissions(string role)
     {
         Role = role;
-        if (role == "Admin") return;
+        if (role == "管理员") return;
 
         CanManageProducts = false;
         CanManageCustomers = false;
@@ -44,21 +44,21 @@ public partial class MainViewModel : ObservableObject
 
         switch (role)
         {
-            case "Purchaser":
+            case "采购员":
                 CanManagePurchase = true;
                 CanManageCustomers = true;
                 CanManageProducts = true;
                 break;
-            case "Salesperson":
+            case "销售员":
                 CanManageSales = true;
                 CanManageCustomers = true;
                 CanManageProducts = true;
                 break;
-            case "WarehouseKeeper":
+            case "仓管员":
                 CanManageInventory = true;
                 CanManageProducts = true;
                 break;
-            case "Finance":
+            case "财务":
                 CanViewReports = true;
                 CanManageContracts = true;
                 break;

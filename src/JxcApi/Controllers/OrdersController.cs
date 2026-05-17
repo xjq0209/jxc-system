@@ -75,7 +75,7 @@ public class OrdersController : ControllerBase
             .FirstOrDefaultAsync(o => o.Id == id);
 
         if (order == null) return NotFound();
-        if (order.Status != 0) return BadRequest("Only draft orders can be edited");
+        if (order.Status != 0) return BadRequest("只有草稿订单可编辑");
 
         order.CustomerId = req.CustomerId;
         order.ContractId = req.ContractId;
@@ -101,7 +101,7 @@ public class OrdersController : ControllerBase
     {
         var order = await _db.Orders.FindAsync(id);
         if (order == null) return NotFound();
-        if (order.Status != 0) return BadRequest("Only draft orders can be deleted");
+        if (order.Status != 0) return BadRequest("只有草稿订单可删除");
 
         _db.Orders.Remove(order);
         await _db.SaveChangesAsync();
@@ -113,7 +113,7 @@ public class OrdersController : ControllerBase
     {
         var order = await _db.Orders.FindAsync(id);
         if (order == null) return NotFound();
-        if (order.Status != 0) return BadRequest("Only draft orders can be submitted");
+        if (order.Status != 0) return BadRequest("只有草稿订单可提交审批");
 
         order.Status = 1;
         await _db.SaveChangesAsync();
@@ -125,7 +125,7 @@ public class OrdersController : ControllerBase
     {
         var order = await _db.Orders.FindAsync(id);
         if (order == null) return NotFound();
-        if (order.Status != 1) return BadRequest("Only pending orders can be approved");
+        if (order.Status != 1) return BadRequest("只有待审批订单可审批");
 
         order.Status = 2;
         order.ApprovedBy = 0;
@@ -143,13 +143,13 @@ public class OrdersController : ControllerBase
 
         if (order == null) return NotFound();
         if (order.OrderType != 0)
-            return BadRequest(new { message = "Receive is only available for purchase orders" });
-        if (order.Status != 2) return BadRequest(new { message = "Order must be approved first" });
+            return BadRequest(new { message = "入库操作仅适用于采购订单" });
+        if (order.Status != 2) return BadRequest(new { message = "订单必须先审批" });
 
         await ProcessInbound(order);
         order.Status = 3; // completed
         await _db.SaveChangesAsync();
-        return Ok(new { message = "Received successfully" });
+        return Ok(new { message = "入库成功" });
     }
 
     [HttpPost("{id}/return")]
@@ -161,15 +161,15 @@ public class OrdersController : ControllerBase
 
         if (order == null) return NotFound();
         if (order.OrderType != 0)
-            return BadRequest(new { message = "Return is only available for purchase orders" });
-        if (order.Status != 3) return BadRequest(new { message = "Order must be received first" });
+            return BadRequest(new { message = "退货操作仅适用于采购订单" });
+        if (order.Status != 3) return BadRequest(new { message = "订单必须先入库" });
 
         var (success, error) = await ProcessOutbound(order);
         if (!success) return BadRequest(new { message = error });
 
         order.Status = 4; // returned
         await _db.SaveChangesAsync();
-        return Ok(new { message = "Returned successfully" });
+        return Ok(new { message = "退货成功" });
     }
 
     [HttpPost("{id}/ship")]
@@ -181,15 +181,15 @@ public class OrdersController : ControllerBase
 
         if (order == null) return NotFound();
         if (order.OrderType != 1)
-            return BadRequest(new { message = "Ship is only available for sales orders" });
-        if (order.Status != 2) return BadRequest(new { message = "Order must be approved first" });
+            return BadRequest(new { message = "出库操作仅适用于销售订单" });
+        if (order.Status != 2) return BadRequest(new { message = "订单必须先审批" });
 
         var (success, error) = await ProcessOutbound(order);
         if (!success) return BadRequest(new { message = error });
 
         order.Status = 3; // shipped
         await _db.SaveChangesAsync();
-        return Ok(new { message = "Shipped successfully" });
+        return Ok(new { message = "出库成功" });
     }
 
     [HttpPost("{id}/sales-return")]
@@ -201,13 +201,13 @@ public class OrdersController : ControllerBase
 
         if (order == null) return NotFound();
         if (order.OrderType != 1)
-            return BadRequest(new { message = "Sales return is only available for sales orders" });
-        if (order.Status != 3) return BadRequest(new { message = "Order must be shipped first" });
+            return BadRequest(new { message = "销售退货仅适用于销售订单" });
+        if (order.Status != 3) return BadRequest(new { message = "订单必须先出库" });
 
         await ProcessInbound(order);
         order.Status = 4; // returned
         await _db.SaveChangesAsync();
-        return Ok(new { message = "Sales returned successfully" });
+        return Ok(new { message = "销售退货成功" });
     }
 
     // ---- inventory helpers ----
@@ -264,7 +264,7 @@ public class OrdersController : ControllerBase
                 .FirstOrDefaultAsync(i => i.ProductId == item.ProductId && i.WarehouseId == order.WarehouseId);
 
             if (inv == null || inv.Quantity < item.Quantity)
-                return (false, $"Insufficient stock for product {item.ProductId}");
+                return (false, $"库存不足，商品ID {item.ProductId}");
 
             _db.InventoryLogs.Add(new InventoryLog
             {

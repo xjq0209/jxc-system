@@ -21,12 +21,12 @@ public class OrderDto
     public string WarehouseName => Warehouse?.Name ?? "";
     public string StatusDisplay => Status switch
     {
-        0 => "Draft",
-        1 => "Pending",
-        2 => "Approved",
-        3 => OrderType == 1 ? "Shipped" : "Received",
-        4 => OrderType == 1 ? "SalesReturned" : "Returned",
-        _ => "Unknown"
+        0 => "草稿",
+        1 => "待审批",
+        2 => "已审批",
+        3 => OrderType == 1 ? "已出库" : "已入库",
+        4 => OrderType == 1 ? "已退货" : "已退货",
+        _ => "未知"
     };
 }
 

@@ -53,11 +53,11 @@ using (var scope = app.Services.CreateScope())
     if (!db.Roles.Any())
     {
         db.Roles.AddRange(
-            new JxcApi.Models.Role { Name = "Admin", Permissions = "[]" },
-            new JxcApi.Models.Role { Name = "Purchaser", Permissions = "[]" },
-            new JxcApi.Models.Role { Name = "Salesperson", Permissions = "[]" },
-            new JxcApi.Models.Role { Name = "WarehouseKeeper", Permissions = "[]" },
-            new JxcApi.Models.Role { Name = "Finance", Permissions = "[]" }
+            new JxcApi.Models.Role { Name = "管理员", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "采购员", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "销售员", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "仓管员", Permissions = "[]" },
+            new JxcApi.Models.Role { Name = "财务", Permissions = "[]" }
         );
         db.SaveChanges();
     }
@@ -68,8 +68,8 @@ using (var scope = app.Services.CreateScope())
         {
             Username = "admin",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
-            DisplayName = "System Admin",
-            RoleId = db.Roles.First(r => r.Name == "Admin").Id
+            DisplayName = "系统管理员",
+            RoleId = db.Roles.First(r => r.Name == "管理员").Id
         });
         db.SaveChanges();
     }

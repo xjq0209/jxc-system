@@ -75,17 +75,17 @@ public partial class InventoryViewModel : ObservableObject
     {
         if (TransferSelectedProduct == null || TransferFromWarehouse == null || TransferToWarehouse == null)
         {
-            TransferMessage = "Please select product and both warehouses.";
+            TransferMessage = "请选择商品和调出/调入仓库。";
             return;
         }
         if (TransferFromWarehouse.Id == TransferToWarehouse.Id)
         {
-            TransferMessage = "From and To warehouses must be different.";
+            TransferMessage = "调出仓库和调入仓库不能相同。";
             return;
         }
         if (TransferQuantity <= 0)
         {
-            TransferMessage = "Quantity must be positive.";
+            TransferMessage = "数量必须为正数。";
             return;
         }
 
@@ -98,12 +98,12 @@ public partial class InventoryViewModel : ObservableObject
                 ToWarehouseId = TransferToWarehouse.Id,
                 Quantity = TransferQuantity
             });
-            TransferMessage = "Transfer successful!";
+            TransferMessage = "调拨成功！";
             await Load();
         }
         catch (Exception ex)
         {
-            TransferMessage = $"Transfer failed: {ex.Message}";
+            TransferMessage = $"调拨失败: {ex.Message}";
         }
     }
 
@@ -149,11 +149,11 @@ public class InventoryLogDto
     public DateTime CreatedAt { get; set; }
     public string TypeDisplay => Type switch
     {
-        0 => "In",
-        1 => "Out",
-        2 => "Transfer",
-        3 => "Adjust",
-        _ => "Unknown"
+        0 => "入库",
+        1 => "出库",
+        2 => "调拨",
+        3 => "调整",
+        _ => "未知"
     };
 }
 

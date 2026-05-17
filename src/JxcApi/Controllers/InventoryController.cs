@@ -74,14 +74,14 @@ public class InventoryController : ControllerBase
     public async Task<IActionResult> Transfer([FromBody] TransferRequest req)
     {
         if (req.FromWarehouseId == req.ToWarehouseId)
-            return BadRequest(new { message = "Source and destination warehouses must differ" });
+            return BadRequest(new { message = "源仓库和目标仓库不能相同" });
 
         // 1. Check source inventory exists and has enough quantity
         var sourceInv = await _db.Inventories
             .FirstOrDefaultAsync(i => i.ProductId == req.ProductId && i.WarehouseId == req.FromWarehouseId);
 
         if (sourceInv == null || sourceInv.Quantity < req.Quantity)
-            return BadRequest(new { message = "Insufficient stock in source warehouse" });
+            return BadRequest(new { message = "源仓库库存不足" });
 
         // 2. Ensure destination inventory exists (create if needed)
         var destInv = await _db.Inventories
@@ -136,7 +136,7 @@ public class InventoryController : ControllerBase
         // 5. Save
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Transfer completed successfully" });
+        return Ok(new { message = "调拨成功" });
     }
 }
 

@@ -66,7 +66,7 @@ public partial class StockChecksViewModel : ObservableObject
         var items = await _api.GetListAsync<StockCheckItemDto>(
             $"api/stock-checks/{SelectedCheck.Id}/items");
         DetailItems = new ObservableCollection<StockCheckItemDto>(items);
-        DetailTitle = $"Stock Check #{SelectedCheck.Code}";
+        DetailTitle = $"盘点 #{SelectedCheck.Code}";
         IsDetailOpen = true;
     }
 
@@ -117,10 +117,10 @@ public class StockCheckDto
 
     public string StatusDisplay => Status switch
     {
-        0 => "Draft",
-        1 => "In Progress",
-        2 => "Completed",
-        _ => "Unknown"
+        0 => "草稿",
+        1 => "盘点中",
+        2 => "已完成",
+        _ => "未知"
     };
 }
 

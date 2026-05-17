@@ -15,13 +15,13 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBox Width="200" Height="32" FontSize="14"
                      Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Content="Search" Width="72" Height="32" Margin="8,0"
+            <Button Content="搜索" Width="72" Height="32" Margin="8,0"
                     Command="{Binding SearchCommand}"/>
-            <Button Content="Add" Width="72" Height="32" Command="{Binding AddCommand}"/>
-            <Button Content="Edit" Width="72" Height="32" Margin="8,0"
+            <Button Content="新增" Width="72" Height="32" Command="{Binding AddCommand}"/>
+            <Button Content="编辑" Width="72" Height="32" Margin="8,0"
                     Command="{Binding EditCommand}"/>
-            <Button Content="Delete" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
-            <Button Content="PDF" Width="72" Height="32" Margin="8,0,0,0"
+            <Button Content="删除" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
+            <Button Content="生成PDF" Width="72" Height="32" Margin="8,0,0,0"
                     Command="{Binding GeneratePdfCommand}"/>
         </StackPanel>
 
@@ -30,18 +30,18 @@
                   SelectedItem="{Binding SelectedContract}" AutoGenerateColumns="False"
                   IsReadOnly="True" SelectionMode="Single">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="120"/>
-                <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="150"/>
-                <DataGridTemplateColumn Header="Type" Width="90">
+                <DataGridTextColumn Header="合同编号" Binding="{Binding Code}" Width="120"/>
+                <DataGridTextColumn Header="客户" Binding="{Binding CustomerName}" Width="150"/>
+                <DataGridTemplateColumn Header="类型" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock>
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="Sales"/>
+                                        <Setter Property="Text" Value="销售合同"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Type}" Value="1">
-                                                <Setter Property="Text" Value="Purchase"/>
+                                                <Setter Property="Text" Value="采购合同"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -50,14 +50,14 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Total" Binding="{Binding TotalAmount}"
+                <DataGridTextColumn Header="合同金额" Binding="{Binding TotalAmount}"
                                    Width="100"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="90"/>
-                <DataGridTextColumn Header="Sign Date" Binding="{Binding SignDate,
+                <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="90"/>
+                <DataGridTextColumn Header="签订日期" Binding="{Binding SignDate,
                     StringFormat='{}{0:yyyy-MM-dd}'}" Width="110"/>
-                <DataGridTextColumn Header="Start Date" Binding="{Binding StartDate,
+                <DataGridTextColumn Header="开始日期" Binding="{Binding StartDate,
                     StringFormat='{}{0:yyyy-MM-dd}'}" Width="110"/>
-                <DataGridTextColumn Header="End Date" Binding="{Binding EndDate,
+                <DataGridTextColumn Header="结束日期" Binding="{Binding EndDate,
                     StringFormat='{}{0:yyyy-MM-dd}'}" Width="110"/>
             </DataGrid.Columns>
         </DataGrid>
@@ -69,24 +69,24 @@
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="24">
                     <StackPanel>
-                        <TextBlock Text="{Binding EditContract.Id, StringFormat='Contract #{0}'}"
+                        <TextBlock Text="{Binding EditContract.Id, StringFormat='合同编辑 #{0}'}"
                                    FontSize="18" FontWeight="Bold" Margin="0,0,0,16"/>
 
                         <!-- Code (readonly) -->
-                        <TextBlock Text="Code"/>
+                        <TextBlock Text="合同编号"/>
                         <TextBox Height="30" Text="{Binding EditContract.Code}" IsReadOnly="True"
                                  Background="#F0F0F0"/>
 
                         <!-- Type -->
-                        <TextBlock Text="Type" Margin="0,8,0,0"/>
+                        <TextBlock Text="类型" Margin="0,8,0,0"/>
                         <ComboBox Height="30" SelectedValue="{Binding EditContract.Type}"
                                   SelectedValuePath="Tag">
-                            <ComboBoxItem Content="Sales">
+                            <ComboBoxItem Content="销售合同">
                                 <ComboBoxItem.Tag>
                                     <sys:Int32>0</sys:Int32>
                                 </ComboBoxItem.Tag>
                             </ComboBoxItem>
-                            <ComboBoxItem Content="Purchase">
+                            <ComboBoxItem Content="采购合同">
                                 <ComboBoxItem.Tag>
                                     <sys:Int32>1</sys:Int32>
                                 </ComboBoxItem.Tag>
@@ -94,19 +94,19 @@
                         </ComboBox>
 
                         <!-- Customer ComboBox -->
-                        <TextBlock Text="Customer" Margin="0,8,0,0"/>
+                        <TextBlock Text="客户" Margin="0,8,0,0"/>
                         <ComboBox Height="30" ItemsSource="{Binding Customers}"
                                   SelectedItem="{Binding SelectedCustomer}"
                                   DisplayMemberPath="Name"/>
 
                         <!-- Template ComboBox -->
-                        <TextBlock Text="Template" Margin="0,8,0,0"/>
+                        <TextBlock Text="模板" Margin="0,8,0,0"/>
                         <ComboBox Height="30" ItemsSource="{Binding Templates}"
                                   SelectedItem="{Binding SelectedTemplate}"
                                   DisplayMemberPath="Name"/>
 
                         <!-- Product Lines -->
-                        <TextBlock Text="Products" Margin="0,12,0,4" FontWeight="Bold"/>
+                        <TextBlock Text="商品" Margin="0,12,0,4" FontWeight="Bold"/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                             <ComboBox Width="320" Height="30" ItemsSource="{Binding Products}"
@@ -125,64 +125,64 @@
                                   AutoGenerateColumns="False" SelectionMode="Single"
                                   CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Name" Binding="{Binding Name}"
+                                <DataGridTextColumn Header="名称" Binding="{Binding Name}"
                                                    Width="140" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="Spec" Binding="{Binding Spec}"
+                                <DataGridTextColumn Header="规格" Binding="{Binding Spec}"
                                                    Width="100" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity,
+                                <DataGridTextColumn Header="数量" Binding="{Binding Quantity,
                                     UpdateSourceTrigger=PropertyChanged}" Width="60"/>
-                                <DataGridTextColumn Header="Price" Binding="{Binding Price}"
+                                <DataGridTextColumn Header="单价" Binding="{Binding Price}"
                                                    Width="80" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount}"
+                                <DataGridTextColumn Header="金额" Binding="{Binding Amount}"
                                                    Width="90" IsReadOnly="True"/>
                             </DataGrid.Columns>
                         </DataGrid>
 
                         <!-- TotalAmount (readonly) -->
-                        <TextBlock Text="Total Amount" Margin="0,8,0,0"/>
+                        <TextBlock Text="合同金额" Margin="0,8,0,0"/>
                         <TextBox Height="30" Text="{Binding EditContract.TotalAmount,
                             StringFormat=N2}" IsReadOnly="True" Background="#F0F0F0"/>
 
                         <!-- Status -->
-                        <TextBlock Text="Status" Margin="0,8,0,0"/>
+                        <TextBlock Text="状态" Margin="0,8,0,0"/>
                         <ComboBox Height="30" SelectedValue="{Binding EditContract.Status}"
                                   SelectedValuePath="Tag">
-                            <ComboBoxItem Content="Draft">
+                            <ComboBoxItem Content="草稿">
                                 <ComboBoxItem.Tag>draft</ComboBoxItem.Tag>
                             </ComboBoxItem>
-                            <ComboBoxItem Content="Signed">
+                            <ComboBoxItem Content="已签">
                                 <ComboBoxItem.Tag>signed</ComboBoxItem.Tag>
                             </ComboBoxItem>
-                            <ComboBoxItem Content="Executing">
+                            <ComboBoxItem Content="执行中">
                                 <ComboBoxItem.Tag>executing</ComboBoxItem.Tag>
                             </ComboBoxItem>
-                            <ComboBoxItem Content="Completed">
+                            <ComboBoxItem Content="完成">
                                 <ComboBoxItem.Tag>completed</ComboBoxItem.Tag>
                             </ComboBoxItem>
-                            <ComboBoxItem Content="Cancelled">
+                            <ComboBoxItem Content="已取消">
                                 <ComboBoxItem.Tag>cancelled</ComboBoxItem.Tag>
                             </ComboBoxItem>
                         </ComboBox>
 
                         <!-- Dates -->
-                        <TextBlock Text="Sign Date" Margin="0,8,0,0"/>
+                        <TextBlock Text="签订日期" Margin="0,8,0,0"/>
                         <DatePicker Height="30"
                                     SelectedDate="{Binding EditContract.SignDate}"/>
 
-                        <TextBlock Text="Start Date" Margin="0,8,0,0"/>
+                        <TextBlock Text="开始日期" Margin="0,8,0,0"/>
                         <DatePicker Height="30"
                                     SelectedDate="{Binding EditContract.StartDate}"/>
 
-                        <TextBlock Text="End Date" Margin="0,8,0,0"/>
+                        <TextBlock Text="结束日期" Margin="0,8,0,0"/>
                         <DatePicker Height="30"
                                     SelectedDate="{Binding EditContract.EndDate}"/>
 
                         <!-- Buttons -->
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                                     Margin="0,12,0,0">
-                            <Button Content="Save" Width="80" Height="32"
+                            <Button Content="保存" Width="80" Height="32"
                                     Command="{Binding SaveCommand}"/>
-                            <Button Content="Cancel" Width="80" Height="32" Margin="8,0,0,0"
+                            <Button Content="取消" Width="80" Height="32" Margin="8,0,0,0"
                                     Command="{Binding CancelCommand}"/>
                         </StackPanel>
                     </StackPanel>

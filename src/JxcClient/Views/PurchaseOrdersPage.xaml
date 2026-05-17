@@ -14,22 +14,22 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBox Width="200" Height="32" FontSize="14"
                      Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Content="Search" Width="72" Height="32" Margin="8,0"
+            <Button Content="搜索" Width="72" Height="32" Margin="8,0"
                     Command="{Binding SearchCommand}"/>
-            <Button Content="Add" Width="72" Height="32" Command="{Binding AddCommand}"/>
-            <Button Content="Edit" Width="72" Height="32" Margin="8,0"
+            <Button Content="新增" Width="72" Height="32" Command="{Binding AddCommand}"/>
+            <Button Content="编辑" Width="72" Height="32" Margin="8,0"
                     Command="{Binding EditCommand}"/>
-            <Button Content="Delete" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
-            <Button Content="Submit" Width="72" Height="32" Margin="8,0,0,0"
+            <Button Content="删除" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
+            <Button Content="提交审批" Width="72" Height="32" Margin="8,0,0,0"
                     Command="{Binding SubmitCommand}"
                     Visibility="{Binding CanSubmit, Converter={StaticResource BoolToVis}}"/>
-            <Button Content="Approve" Width="72" Height="32" Margin="4,0,0,0"
+            <Button Content="审批通过" Width="72" Height="32" Margin="4,0,0,0"
                     Command="{Binding ApproveCommand}"
                     Visibility="{Binding CanApprove, Converter={StaticResource BoolToVis}}"/>
-            <Button Content="Receive" Width="72" Height="32" Margin="4,0,0,0"
+            <Button Content="入库" Width="72" Height="32" Margin="4,0,0,0"
                     Command="{Binding ReceiveCommand}"
                     Visibility="{Binding CanReceive, Converter={StaticResource BoolToVis}}"/>
-            <Button Content="Return" Width="72" Height="32" Margin="4,0,0,0"
+            <Button Content="退货" Width="72" Height="32" Margin="4,0,0,0"
                     Command="{Binding ReturnCommand}"
                     Visibility="{Binding CanReturn, Converter={StaticResource BoolToVis}}"/>
         </StackPanel>
@@ -39,13 +39,13 @@
                   SelectedItem="{Binding SelectedOrder}" AutoGenerateColumns="False"
                   IsReadOnly="True" SelectionMode="Single">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="140"/>
-                <DataGridTextColumn Header="Supplier" Binding="{Binding CustomerName}" Width="180"/>
-                <DataGridTextColumn Header="Warehouse" Binding="{Binding WarehouseName}" Width="140"/>
-                <DataGridTextColumn Header="Total" Binding="{Binding TotalAmount, StringFormat=N2}"
+                <DataGridTextColumn Header="单号" Binding="{Binding Code}" Width="140"/>
+                <DataGridTextColumn Header="供应商" Binding="{Binding CustomerName}" Width="180"/>
+                <DataGridTextColumn Header="仓库" Binding="{Binding WarehouseName}" Width="140"/>
+                <DataGridTextColumn Header="总金额" Binding="{Binding TotalAmount, StringFormat=N2}"
                                    Width="100"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="90"/>
-                <DataGridTextColumn Header="Created" Binding="{Binding CreatedAt,
+                <DataGridTextColumn Header="状态" Binding="{Binding StatusDisplay}" Width="90"/>
+                <DataGridTextColumn Header="日期" Binding="{Binding CreatedAt,
                     StringFormat='{}{0:yyyy-MM-dd}'}" Width="110"/>
             </DataGrid.Columns>
         </DataGrid>
@@ -57,28 +57,28 @@
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="24">
                     <StackPanel>
-                        <TextBlock Text="{Binding EditOrder.Id, StringFormat='Purchase Order #{0}'}"
+                        <TextBlock Text="{Binding EditOrder.Id, StringFormat='采购订单 #{0}'}"
                                    FontSize="18" FontWeight="Bold" Margin="0,0,0,16"/>
 
                         <!-- Code (readonly) -->
-                        <TextBlock Text="Code"/>
+                        <TextBlock Text="单号"/>
                         <TextBox Height="30" Text="{Binding SelectedOrder.Code}" IsReadOnly="True"
                                  Background="#F0F0F0"/>
 
                         <!-- Supplier ComboBox -->
-                        <TextBlock Text="Supplier" Margin="0,8,0,0"/>
+                        <TextBlock Text="供应商" Margin="0,8,0,0"/>
                         <ComboBox Height="30" ItemsSource="{Binding Suppliers}"
                                   SelectedItem="{Binding SelectedSupplier}"
                                   DisplayMemberPath="Name"/>
 
                         <!-- Warehouse ComboBox -->
-                        <TextBlock Text="Warehouse" Margin="0,8,0,0"/>
+                        <TextBlock Text="仓库" Margin="0,8,0,0"/>
                         <ComboBox Height="30" ItemsSource="{Binding Warehouses}"
                                   SelectedItem="{Binding SelectedWarehouse}"
                                   DisplayMemberPath="Name"/>
 
                         <!-- Product Lines -->
-                        <TextBlock Text="Products" Margin="0,12,0,4" FontWeight="Bold"/>
+                        <TextBlock Text="商品" Margin="0,12,0,4" FontWeight="Bold"/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                             <ComboBox Width="260" Height="30" ItemsSource="{Binding Products}"
@@ -102,28 +102,28 @@
                                   AutoGenerateColumns="False" SelectionMode="Single"
                                   CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Product" Binding="{Binding ProductId}"
+                                <DataGridTextColumn Header="商品" Binding="{Binding ProductId}"
                                                    Width="70" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity,
+                                <DataGridTextColumn Header="数量" Binding="{Binding Quantity,
                                     UpdateSourceTrigger=PropertyChanged}" Width="60"/>
-                                <DataGridTextColumn Header="Price" Binding="{Binding Price,
+                                <DataGridTextColumn Header="单价" Binding="{Binding Price,
                                     UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="80"/>
-                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount,
+                                <DataGridTextColumn Header="金额" Binding="{Binding Amount,
                                     StringFormat=N2}" Width="90" IsReadOnly="True"/>
                             </DataGrid.Columns>
                         </DataGrid>
 
                         <!-- TotalAmount (readonly) -->
-                        <TextBlock Text="Total Amount" Margin="0,8,0,0"/>
+                        <TextBlock Text="总金额" Margin="0,8,0,0"/>
                         <TextBox Height="30" Text="{Binding EditOrder.TotalAmount,
                             StringFormat=N2}" IsReadOnly="True" Background="#F0F0F0"/>
 
                         <!-- Buttons -->
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                                     Margin="0,12,0,0">
-                            <Button Content="Save" Width="80" Height="32"
+                            <Button Content="保存" Width="80" Height="32"
                                     Command="{Binding SaveCommand}"/>
-                            <Button Content="Cancel" Width="80" Height="32" Margin="8,0,0,0"
+                            <Button Content="取消" Width="80" Height="32" Margin="8,0,0,0"
                                     Command="{Binding CancelCommand}"/>
                         </StackPanel>
                     </StackPanel>

@@ -15,12 +15,12 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBox Width="200" Height="32" FontSize="14"
                      Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Content="Search" Width="72" Height="32" Margin="8,0"
+            <Button Content="搜索" Width="72" Height="32" Margin="8,0"
                     Command="{Binding SearchCommand}"/>
-            <Button Content="Add" Width="72" Height="32" Command="{Binding AddCommand}"/>
-            <Button Content="Edit" Width="72" Height="32" Margin="8,0"
+            <Button Content="新增" Width="72" Height="32" Command="{Binding AddCommand}"/>
+            <Button Content="编辑" Width="72" Height="32" Margin="8,0"
                     Command="{Binding EditCommand}"/>
-            <Button Content="Delete" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
+            <Button Content="删除" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
         </StackPanel>
 
         <!-- DataGrid -->
@@ -28,17 +28,17 @@
                   SelectedItem="{Binding SelectedTemplate}" AutoGenerateColumns="False"
                   IsReadOnly="True" SelectionMode="Single">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="240"/>
-                <DataGridTemplateColumn Header="Type" Width="100">
+                <DataGridTextColumn Header="模板名称" Binding="{Binding Name}" Width="240"/>
+                <DataGridTemplateColumn Header="类型" Width="100">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock>
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="Sales"/>
+                                        <Setter Property="Text" Value="销售合同"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Type}" Value="1">
-                                                <Setter Property="Text" Value="Purchase"/>
+                                                <Setter Property="Text" Value="采购合同"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -47,7 +47,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="Active" Width="80">
+                <DataGridTemplateColumn Header="启用" Width="80">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <CheckBox IsChecked="{Binding IsActive}" IsEnabled="False"
@@ -65,41 +65,41 @@
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="24">
                     <StackPanel>
-                        <TextBlock Text="{Binding EditTemplate.Id, StringFormat='Template #{0}'}"
+                        <TextBlock Text="{Binding EditTemplate.Id, StringFormat='模板编辑 #{0}'}"
                                    FontSize="18" FontWeight="Bold" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="Name"/>
+                        <TextBlock Text="模板名称"/>
                         <TextBox Height="30" Text="{Binding EditTemplate.Name}"/>
 
-                        <TextBlock Text="Type" Margin="0,8,0,0"/>
+                        <TextBlock Text="类型" Margin="0,8,0,0"/>
                         <ComboBox Height="30" SelectedValue="{Binding EditTemplate.Type}"
                                   SelectedValuePath="Tag">
-                            <ComboBoxItem Content="Sales">
+                            <ComboBoxItem Content="销售合同">
                                 <ComboBoxItem.Tag>
                                     <sys:Int32>0</sys:Int32>
                                 </ComboBoxItem.Tag>
                             </ComboBoxItem>
-                            <ComboBoxItem Content="Purchase">
+                            <ComboBoxItem Content="采购合同">
                                 <ComboBoxItem.Tag>
                                     <sys:Int32>1</sys:Int32>
                                 </ComboBoxItem.Tag>
                             </ComboBoxItem>
                         </ComboBox>
 
-                        <TextBlock Text="Is Active" Margin="0,8,0,0"/>
+                        <TextBlock Text="启用" Margin="0,8,0,0"/>
                         <CheckBox IsChecked="{Binding EditTemplate.IsActive}" Height="30"
                                   VerticalAlignment="Center"/>
 
-                        <TextBlock Text="Content" Margin="0,8,0,0"/>
+                        <TextBlock Text="模板内容" Margin="0,8,0,0"/>
                         <TextBox Height="300" Text="{Binding EditTemplate.Content}"
                                  TextWrapping="Wrap" AcceptsReturn="True"
                                  VerticalScrollBarVisibility="Auto"/>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                                     Margin="0,12,0,0">
-                            <Button Content="Save" Width="80" Height="32"
+                            <Button Content="保存" Width="80" Height="32"
                                     Command="{Binding SaveCommand}"/>
-                            <Button Content="Cancel" Width="80" Height="32" Margin="8,0,0,0"
+                            <Button Content="取消" Width="80" Height="32" Margin="8,0,0,0"
                                     Command="{Binding CancelCommand}"/>
                         </StackPanel>
                     </StackPanel>

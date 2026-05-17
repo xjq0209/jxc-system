@@ -65,7 +65,7 @@ public partial class ReportsViewModel : ObservableObject
     {
         if (SelectedReportType == null)
         {
-            StatusMessage = "Please select a report type.";
+            StatusMessage = "请选择报表类型。";
             return;
         }
 
@@ -79,12 +79,12 @@ public partial class ReportsViewModel : ObservableObject
             var json = await _api.GetStringAsync(url);
             ResultsTable = JsonToDataTable(json);
             StatusMessage = ResultsTable.Rows.Count > 0
-                ? $"Loaded {ResultsTable.Rows.Count} record(s)."
-                : "No data found.";
+                ? $"加载 {ResultsTable.Rows.Count} 条记录。"
+                : "未找到数据。";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Error: {ex.Message}";
+            StatusMessage = $"错误: {ex.Message}";
             ResultsTable = null;
         }
         finally
@@ -98,7 +98,7 @@ public partial class ReportsViewModel : ObservableObject
     {
         if (SelectedReportType == null)
         {
-            StatusMessage = "Please select a report type.";
+            StatusMessage = "请选择报表类型。";
             return;
         }
 
@@ -113,18 +113,18 @@ public partial class ReportsViewModel : ObservableObject
             return;
 
         IsLoading = true;
-        StatusMessage = "Exporting...";
+        StatusMessage = "正在导出...";
 
         try
         {
             var url = BuildReportUrl(forExport: true);
             var data = await _api.GetByteArrayAsync(url);
             await File.WriteAllBytesAsync(dialog.FileName, data);
-            StatusMessage = $"Exported to: {dialog.FileName}";
+            StatusMessage = $"已导出至: {dialog.FileName}";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Export error: {ex.Message}";
+            StatusMessage = $"导出错误: {ex.Message}";
         }
         finally
         {

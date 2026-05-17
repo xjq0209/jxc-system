@@ -30,7 +30,7 @@ public class AuthController : ControllerBase
             .FirstOrDefaultAsync(u => u.Username == req.Username && u.IsActive);
 
         if (user == null || !BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
-            return Unauthorized(new { message = "Invalid credentials" });
+            return Unauthorized(new { message = "用户名或密码错误" });
 
         var token = GenerateToken(user);
         return Ok(new LoginResponse(token, user.DisplayName, user.Role!.Name));

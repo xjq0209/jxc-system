@@ -10,23 +10,23 @@
         <!-- Toolbar with filters -->
         <Border Grid.Row="0" Background="#f8f9fa" Padding="12" Margin="0,0,0,12" CornerRadius="4">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="User ID:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBlock Text="用户ID:" VerticalAlignment="Center" Margin="0,0,4,0"/>
                 <TextBox Width="100" Height="30" Text="{Binding FilterUserId, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <TextBlock Text="Entity:" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                <TextBlock Text="实体类型:" VerticalAlignment="Center" Margin="12,0,4,0"/>
                 <TextBox Width="120" Height="30" Text="{Binding FilterEntityType, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <TextBlock Text="From:" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                <TextBlock Text="从:" VerticalAlignment="Center" Margin="12,0,4,0"/>
                 <DatePicker Width="140" Height="30" SelectedDate="{Binding FilterStartDate}"/>
 
-                <TextBlock Text="To:" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                <TextBlock Text="到:" VerticalAlignment="Center" Margin="8,0,4,0"/>
                 <DatePicker Width="140" Height="30" SelectedDate="{Binding FilterEndDate}"/>
 
-                <Button Content="Search" Width="72" Height="30" Margin="12,0,8,0"
+                <Button Content="搜索" Width="72" Height="30" Margin="12,0,8,0"
                         Command="{Binding SearchCommand}"/>
-                <Button Content="Clear" Width="72" Height="30"
+                <Button Content="清除" Width="72" Height="30"
                         Command="{Binding ClearFiltersCommand}"/>
-                <Button Content="Refresh" Width="72" Height="30" Margin="8,0,0,0"
+                <Button Content="刷新" Width="72" Height="30" Margin="8,0,0,0"
                         Command="{Binding LoadCommand}"/>
             </StackPanel>
         </Border>
@@ -36,13 +36,13 @@
                   SelectedItem="{Binding SelectedLog}" AutoGenerateColumns="False"
                   IsReadOnly="True" SelectionMode="Single">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="User" Binding="{Binding UserName}" Width="120"/>
-                <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="80"/>
-                <DataGridTextColumn Header="Entity" Binding="{Binding EntityType}" Width="140"/>
-                <DataGridTextColumn Header="Entity ID" Binding="{Binding EntityId}" Width="80"/>
-                <DataGridTextColumn Header="Detail" Binding="{Binding Detail}" Width="200"/>
-                <DataGridTextColumn Header="IP" Binding="{Binding IpAddress}" Width="120"/>
-                <DataGridTextColumn Header="Time" Binding="{Binding CreatedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="160"/>
+                <DataGridTextColumn Header="用户" Binding="{Binding UserName}" Width="120"/>
+                <DataGridTextColumn Header="操作" Binding="{Binding Action}" Width="80"/>
+                <DataGridTextColumn Header="实体类型" Binding="{Binding EntityType}" Width="140"/>
+                <DataGridTextColumn Header="实体ID" Binding="{Binding EntityId}" Width="80"/>
+                <DataGridTextColumn Header="详情" Binding="{Binding Detail}" Width="200"/>
+                <DataGridTextColumn Header="IP地址" Binding="{Binding IpAddress}" Width="120"/>
+                <DataGridTextColumn Header="时间" Binding="{Binding CreatedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="160"/>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

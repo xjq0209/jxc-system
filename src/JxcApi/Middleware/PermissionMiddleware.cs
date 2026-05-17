@@ -24,8 +24,8 @@ public class PermissionMiddleware
             return;
         }
 
-        // Admin has full access
-        if (role == "Admin") { await _next(context); return; }
+        // 管理员有完全权限
+        if (role == "管理员") { await _next(context); return; }
 
         // For other roles, check the path prefix
         var path = context.Request.Path.Value ?? "";
@@ -34,20 +34,20 @@ public class PermissionMiddleware
         // Define role-based access rules
         bool allowed = (role, path, method) switch
         {
-            ("Purchaser", var p, _) when p.Contains("/api/orders") && method != "DELETE" => true,
-            ("Purchaser", var p, _) when p.Contains("/api/customers") => true,
-            ("Purchaser", var p, _) when p.Contains("/api/products") && method == "GET" => true,
+            ("采购员", var p, _) when p.Contains("/api/orders") && method != "DELETE" => true,
+            ("采购员", var p, _) when p.Contains("/api/customers") => true,
+            ("采购员", var p, _) when p.Contains("/api/products") && method == "GET" => true,
 
-            ("Salesperson", var p, _) when p.Contains("/api/orders") && method != "DELETE" => true,
-            ("Salesperson", var p, _) when p.Contains("/api/customers") => true,
-            ("Salesperson", var p, _) when p.Contains("/api/products") && method == "GET" => true,
+            ("销售员", var p, _) when p.Contains("/api/orders") && method != "DELETE" => true,
+            ("销售员", var p, _) when p.Contains("/api/customers") => true,
+            ("销售员", var p, _) when p.Contains("/api/products") && method == "GET" => true,
 
-            ("WarehouseKeeper", var p, _) when p.Contains("/api/inventory") => true,
-            ("WarehouseKeeper", var p, _) when p.Contains("/api/stock-checks") => true,
-            ("WarehouseKeeper", var p, _) when p.Contains("/api/products") && method == "GET" => true,
+            ("仓管员", var p, _) when p.Contains("/api/inventory") => true,
+            ("仓管员", var p, _) when p.Contains("/api/stock-checks") => true,
+            ("仓管员", var p, _) when p.Contains("/api/products") && method == "GET" => true,
 
-            ("Finance", var p, _) when p.Contains("/api/reports") => true,
-            ("Finance", var p, _) when p.Contains("/api/contracts") && method == "GET" => true,
+            ("财务", var p, _) when p.Contains("/api/reports") => true,
+            ("财务", var p, _) when p.Contains("/api/contracts") && method == "GET" => true,
 
             _ => false
         };
@@ -55,7 +55,7 @@ public class PermissionMiddleware
         if (!allowed)
         {
             context.Response.StatusCode = 403;
-            await context.Response.WriteAsJsonAsync(new { message = "Forbidden" });
+            await context.Response.WriteAsJsonAsync(new { message = "无权限" });
             return;
         }
 

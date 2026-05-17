@@ -122,7 +122,7 @@ public class ReportsController : ControllerBase
                 break;
             case "inventory":
                 if (!year.HasValue || !month.HasValue)
-                    return BadRequest("year and month are required for inventory report");
+                    return BadRequest("库存月报需要提供年度和月份");
                 await ExportInventoryAsync(ws, warehouseId, year.Value, month.Value);
                 break;
             case "receivables":
@@ -132,7 +132,7 @@ public class ReportsController : ControllerBase
                 await ExportPayablesAsync(ws);
                 break;
             default:
-                return BadRequest($"Unknown report type: {reportType}. Valid types: purchase, sales, profit, inventory, receivables, payables");
+                return BadRequest($"未知报表类型: {reportType}。有效类型: purchase, sales, profit, inventory, receivables, payables");
         }
 
         var stream = new MemoryStream();

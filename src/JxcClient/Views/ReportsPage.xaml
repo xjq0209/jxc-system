@@ -29,7 +29,7 @@
 
                     <TextBlock Text="其他筛选" FontWeight="Bold" FontSize="14"
                                Margin="0,16,0,10"/>
-                    <TextBlock Text="供应商 ID (可选)"/>
+                    <TextBlock Text="供应商ID (可选)"/>
                     <TextBox Text="{Binding SupplierIdText, UpdateSourceTrigger=PropertyChanged}"
                              Height="28" Margin="0,2,0,8"/>
                     <TextBlock Text="客户 ID (可选)"/>
@@ -52,7 +52,7 @@
                             Height="38" Margin="0,20,0,8" FontSize="14"
                             Background="#3498db" Foreground="White"
                             BorderThickness="0"/>
-                    <Button Content="导出 Excel" Command="{Binding ExportCommand}"
+                    <Button Content="导出Excel" Command="{Binding ExportCommand}"
                             Height="38" Margin="0,4,0,8" FontSize="14"
                             Background="#27ae60" Foreground="White"
                             BorderThickness="0"/>

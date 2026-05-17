@@ -74,7 +74,7 @@ public class StockChecksController : ControllerBase
             .FirstOrDefaultAsync(s => s.Id == id);
 
         if (stockCheck == null) return NotFound();
-        if (stockCheck.Status != 0) return BadRequest("Only in-progress stock checks can be updated");
+        if (stockCheck.Status != 0) return BadRequest("只有进行中的盘点可更新");
 
         foreach (var itemReq in req.Items)
         {
@@ -98,7 +98,7 @@ public class StockChecksController : ControllerBase
     {
         var stockCheck = await _db.StockChecks.FindAsync(id);
         if (stockCheck == null) return NotFound();
-        if (stockCheck.Status != 0) return BadRequest("Only in-progress stock checks can be deleted");
+        if (stockCheck.Status != 0) return BadRequest("只有进行中的盘点可删除");
 
         _db.StockChecks.Remove(stockCheck);
         await _db.SaveChangesAsync();
