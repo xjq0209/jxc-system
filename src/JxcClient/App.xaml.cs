@@ -13,7 +13,7 @@ public partial class App : Application
     {
         var sc = new ServiceCollection();
         sc.AddHttpClient<ApiClient>(c =>
-            c.BaseAddress = new Uri("http://localhost:5000"));
+            c.BaseAddress = new Uri("http://localhost:5090"));
         sc.AddSingleton<LoginViewModel>();
         sc.AddSingleton<MainViewModel>();
         sc.AddSingleton<ContractTemplatesViewModel>();

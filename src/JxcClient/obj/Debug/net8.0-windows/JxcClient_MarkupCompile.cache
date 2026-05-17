@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP
 C:\Users\xjq\Desktop\进销存\src\JxcClient\App.xaml
-6-1321848214
+12-1574449048
 
-18-1787834363
+311011543923
 217-965417270
-LoginWindow.xaml;MainWindow.xaml;Views\ContractsPage.xaml;Views\ContractTemplatesPage.xaml;Views\CustomersPage.xaml;Views\ProductsPage.xaml;
+LoginWindow.xaml;MainWindow.xaml;Views\AuditLogsPage.xaml;Views\ContractsPage.xaml;Views\ContractTemplatesPage.xaml;Views\CustomersPage.xaml;Views\InventoryPage.xaml;Views\ProductsPage.xaml;Views\PurchaseOrdersPage.xaml;Views\ReportsPage.xaml;Views\SalesOrdersPage.xaml;Views\StockChecksPage.xaml;
 
 False
 
