@@ -14,8 +14,7 @@ public partial class App : Application
         try
         {
             var sc = new ServiceCollection();
-            sc.AddHttpClient<ApiClient>(c =>
-                c.BaseAddress = new Uri("http://localhost:5090"));
+            sc.AddSingleton<ApiClient>();
             sc.AddSingleton<LoginViewModel>();
             sc.AddSingleton<MainViewModel>();
             sc.AddSingleton<ProductsViewModel>();

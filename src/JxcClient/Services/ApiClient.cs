@@ -6,14 +6,16 @@ namespace JxcClient.Services;
 
 public class ApiClient
 {
-    private readonly HttpClient _http;
-    private string? _token;
+    private static HttpClient _http = null!;
+    private static string? _token;
+    public static string? CurrentRole { get; set; }
 
-    public string? CurrentRole { get; set; }
-
-    public ApiClient(HttpClient http)
+    public ApiClient()
     {
-        _http = http;
+        if (_http == null)
+        {
+            _http = new HttpClient { BaseAddress = new Uri("http://localhost:5090") };
+        }
     }
 
     public void SetToken(string token)
@@ -23,8 +25,18 @@ public class ApiClient
             new AuthenticationHeaderValue("Bearer", token);
     }
 
+    private static void EnsureAuth()
+    {
+        if (_token != null && _http.DefaultRequestHeaders.Authorization == null)
+        {
+            _http.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", _token);
+        }
+    }
+
     public async Task<T?> GetAsync<T>(string url)
     {
+        EnsureAuth();
         var response = await _http.GetAsync(url);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<T>();
@@ -37,6 +49,7 @@ public class ApiClient
 
     public async Task<T?> PostAsync<T>(string url, object data)
     {
+        EnsureAuth();
         var response = await _http.PostAsJsonAsync(url, data);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<T>();
@@ -44,18 +57,21 @@ public class ApiClient
 
     public async Task PutAsync(string url, object data)
     {
+        EnsureAuth();
         var response = await _http.PutAsJsonAsync(url, data);
         response.EnsureSuccessStatusCode();
     }
 
     public async Task DeleteAsync(string url)
     {
+        EnsureAuth();
         var response = await _http.DeleteAsync(url);
         response.EnsureSuccessStatusCode();
     }
 
     public async Task<byte[]> GetByteArrayAsync(string url)
     {
+        EnsureAuth();
         var response = await _http.GetAsync(url);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadAsByteArrayAsync();
@@ -63,6 +79,7 @@ public class ApiClient
 
     public async Task<string> GetStringAsync(string url)
     {
+        EnsureAuth();
         var response = await _http.GetAsync(url);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadAsStringAsync();

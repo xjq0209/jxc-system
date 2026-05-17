@@ -28,7 +28,7 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel(ApiClient api)
     {
         _api = api;
-        ApplyRolePermissions(api.CurrentRole ?? "管理员");
+        ApplyRolePermissions(ApiClient.CurrentRole ?? "管理员");
     }
 
     private void ApplyRolePermissions(string role)
