@@ -1,3 +1,5 @@
+using System.Windows;
+using System.Windows.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JxcClient.Services;
@@ -66,68 +68,75 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private void SafeNavigate(string pageName, Func<UserControl> createPage)
+    {
+        try
+        {
+            CurrentPage = createPage();
+            PageTitle = pageName;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Navigation Error ({pageName}):\n{ex.Message}\n\n{ex.StackTrace}",
+                "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     [RelayCommand]
     private void NavigateHome() { CurrentPage = null; PageTitle = "首页"; }
 
     [RelayCommand]
-    private void NavigateProducts()
+    private void NavigateProducts() => SafeNavigate("商品管理", () =>
     {
         var vm = App.Services.GetRequiredService<ProductsViewModel>();
         vm.LoadCommand.Execute(null);
-        CurrentPage = new ProductsPage { DataContext = vm };
-        PageTitle = "商品管理";
-    }
+        return new ProductsPage { DataContext = vm };
+    });
 
     [RelayCommand]
-    private void NavigateCustomers()
+    private void NavigateCustomers() => SafeNavigate("客户/供应商", () =>
     {
         var vm = App.Services.GetRequiredService<CustomersViewModel>();
         vm.LoadCommand.Execute(null);
-        CurrentPage = new CustomersPage { DataContext = vm };
-        PageTitle = "客户/供应商";
-    }
+        return new CustomersPage { DataContext = vm };
+    });
 
     [RelayCommand]
-    private void NavigateContracts()
+    private void NavigateContracts() => SafeNavigate("合同管理", () =>
     {
         var vm = App.Services.GetRequiredService<ContractsViewModel>();
         vm.LoadCommand.Execute(null);
-        CurrentPage = new ContractsPage { DataContext = vm };
-        PageTitle = "合同管理";
-    }
+        return new ContractsPage { DataContext = vm };
+    });
 
     [RelayCommand]
-    private void NavigatePurchase()
+    private void NavigatePurchase() => SafeNavigate("进货管理", () =>
     {
         var vm = App.Services.GetRequiredService<PurchaseOrdersViewModel>();
         vm.LoadCommand.Execute(null);
-        CurrentPage = new PurchaseOrdersPage { DataContext = vm };
-        PageTitle = "进货管理";
-    }
+        return new PurchaseOrdersPage { DataContext = vm };
+    });
 
     [RelayCommand]
-    private void NavigateSales()
+    private void NavigateSales() => SafeNavigate("销售管理", () =>
     {
         var vm = App.Services.GetRequiredService<SalesOrdersViewModel>();
         vm.LoadCommand.Execute(null);
-        CurrentPage = new SalesOrdersPage { DataContext = vm };
-        PageTitle = "销售管理";
-    }
+        return new SalesOrdersPage { DataContext = vm };
+    });
 
     [RelayCommand]
-    private void NavigateInventory()
+    private void NavigateInventory() => SafeNavigate("库存管理", () =>
     {
         var vm = App.Services.GetRequiredService<InventoryViewModel>();
         vm.LoadCommand.Execute(null);
-        CurrentPage = new InventoryPage { DataContext = vm };
-        PageTitle = "库存管理";
-    }
+        return new InventoryPage { DataContext = vm };
+    });
 
     [RelayCommand]
-    private void NavigateReports()
+    private void NavigateReports() => SafeNavigate("财务报表", () =>
     {
         var vm = App.Services.GetRequiredService<ReportsViewModel>();
-        CurrentPage = new ReportsPage { DataContext = vm };
-        PageTitle = "财务报表";
-    }
+        return new ReportsPage { DataContext = vm };
+    });
 }
