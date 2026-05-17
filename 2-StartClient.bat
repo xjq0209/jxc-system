@@ -1,5 +1,5 @@
 @echo off
-echo 正在启动进销存客户端...
+echo Starting Jxc Client...
 start "JxcClient" "%~dp0src\JxcClient\bin\Debug\net8.0-windows\JxcClient.exe"
-echo 客户端已启动
+echo Client launched. Login with admin / admin123
 pause
