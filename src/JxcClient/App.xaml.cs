@@ -31,17 +31,24 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        var loginVm = Services.GetRequiredService<LoginViewModel>();
-        var loginWindow = new LoginWindow { DataContext = loginVm };
-
-        loginVm.LoginSucceeded += () =>
+        try
         {
-            var mainVm = Services.GetRequiredService<MainViewModel>();
-            var mainWindow = new MainWindow { DataContext = mainVm };
-            mainWindow.Show();
-            loginWindow.Close();
-        };
+            var loginVm = Services.GetRequiredService<LoginViewModel>();
+            var loginWindow = new LoginWindow { DataContext = loginVm };
 
-        loginWindow.ShowDialog();
+            loginVm.LoginSucceeded += () =>
+            {
+                var mainVm = Services.GetRequiredService<MainViewModel>();
+                var mainWindow = new MainWindow { DataContext = mainVm };
+                mainWindow.Show();
+                loginWindow.Close();
+            };
+
+            loginWindow.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Startup Error: " + ex.ToString(), "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 }

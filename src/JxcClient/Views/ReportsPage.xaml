@@ -91,7 +91,7 @@
                 <StackPanel Grid.Row="2" Orientation="Horizontal"
                             Margin="0,8,0,0">
                     <TextBlock Text="记录数: " FontSize="13" Foreground="#7f8c8d"/>
-                    <TextBlock Text="{Binding ResultsTable.Rows.Count}"
+                    <TextBlock Text="{Binding ResultsTable.Rows.Count, FallbackValue=0, TargetNullValue=0}"
                                FontSize="13" Foreground="#2c3e50" FontWeight="Bold"/>
                 </StackPanel>
             </Grid>
