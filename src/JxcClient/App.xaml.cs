@@ -79,6 +79,15 @@ public partial class App : Application
 
     private bool StartApi()
     {
+        // First check if API is already running
+        try
+        {
+            using var c = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+            var r = c.GetAsync("http://localhost:5090/swagger/index.html").Result;
+            if (r.IsSuccessStatusCode) return true; // Already running
+        }
+        catch { /* Not running, need to start */ }
+
         // Navigate from client bin to API bin:
         // bin/Debug/net8.0-windows -> 4 levels up -> src -> JxcApi/bin/Debug/net8.0
         var clientDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -106,7 +115,7 @@ public partial class App : Application
         };
         _apiProcess.Start();
 
-        // Wait for API to be ready
+        // Wait for API to be ready (up to 30 seconds)
         for (int i = 0; i < 60; i++)
         {
             try
@@ -118,8 +127,15 @@ public partial class App : Application
             catch { Thread.Sleep(500); }
         }
 
-        MessageBox.Show("API service failed to start.", "Error",
-            MessageBoxButton.OK, MessageBoxImage.Error);
+        // If we get here, API didn't start
+        var errorMsg = "API failed to start.\nPath: " + apiExe + "\nWorkingDir: " + apiDir;
+        try
+        {
+            if (_apiProcess.HasExited)
+                errorMsg += "\nExitCode: " + _apiProcess.ExitCode;
+        }
+        catch { }
+        MessageBox.Show(errorMsg, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         return false;
     }
 
