@@ -2,6 +2,7 @@ using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 
 namespace JxcClient.Services;
 
@@ -52,11 +53,33 @@ public class ApiClient
         return await GetAsync<List<T>>(url) ?? new List<T>();
     }
 
+    public async Task<List<T>> GetPaginatedListAsync<T>(string url)
+    {
+        EnsureAuth();
+        var response = await _http.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync();
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json);
+        var itemsArray = node?["items"]?.AsArray();
+        if (itemsArray == null) return new();
+        var result = new List<T>();
+        foreach (var item in itemsArray)
+        {
+            var obj = System.Text.Json.JsonSerializer.Deserialize<T>(item, _jsonOptions);
+            if (obj != null) result.Add(obj);
+        }
+        return result;
+    }
+
     public async Task<T?> PostAsync<T>(string url, object data)
     {
         EnsureAuth();
         var response = await _http.PostAsJsonAsync(url, data);
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            throw new Exception($"请求失败({(int)response.StatusCode}): {body}");
+        }
         return await response.Content.ReadFromJsonAsync<T>(_jsonOptions);
     }
 
@@ -64,14 +87,22 @@ public class ApiClient
     {
         EnsureAuth();
         var response = await _http.PutAsJsonAsync(url, data);
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            throw new Exception($"请求失败({(int)response.StatusCode}): {body}");
+        }
     }
 
     public async Task DeleteAsync(string url)
     {
         EnsureAuth();
         var response = await _http.DeleteAsync(url);
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            throw new Exception($"删除失败({(int)response.StatusCode}): {body}");
+        }
     }
 
     public async Task<byte[]> GetByteArrayAsync(string url)

@@ -1,6 +1,10 @@
 <UserControl x:Class="JxcClient.Views.ReportsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:JxcClient.ViewModels">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="260"/>
@@ -29,24 +33,24 @@
 
                     <TextBlock Text="其他筛选" FontWeight="Bold" FontSize="14"
                                Margin="0,16,0,10"/>
-                    <TextBlock Text="供应商ID (可选)"/>
-                    <TextBox Text="{Binding SupplierIdText, UpdateSourceTrigger=PropertyChanged}"
-                             Height="28" Margin="0,2,0,8"/>
-                    <TextBlock Text="客户 ID (可选)"/>
-                    <TextBox Text="{Binding CustomerIdText, UpdateSourceTrigger=PropertyChanged}"
-                             Height="28" Margin="0,2,0,8"/>
-                    <TextBlock Text="仓库 ID (可选)"/>
-                    <TextBox Text="{Binding WarehouseIdText, UpdateSourceTrigger=PropertyChanged}"
-                             Height="28" Margin="0,2,0,8"/>
-
-                    <TextBlock Text="库存月度参数" FontWeight="Bold" FontSize="14"
-                               Margin="0,16,0,10"/>
-                    <TextBlock Text="年度"/>
-                    <TextBox Text="{Binding YearText, UpdateSourceTrigger=PropertyChanged}"
-                             Height="28" Margin="0,2,0,8"/>
-                    <TextBlock Text="月份"/>
-                    <TextBox Text="{Binding MonthText, UpdateSourceTrigger=PropertyChanged}"
-                             Height="28" Margin="0,2,0,8"/>
+                    <TextBlock Text="供应商"/>
+                    <ComboBox Height="30" ItemsSource="{Binding Suppliers}"
+                              SelectedItem="{Binding SelectedSupplier}"
+                              DisplayMemberPath="Name"
+                              IsEditable="True" IsTextSearchEnabled="True"
+                              Margin="0,2,0,8"/>
+                    <TextBlock Text="客户"/>
+                    <ComboBox Height="30" ItemsSource="{Binding Customers}"
+                              SelectedItem="{Binding SelectedCustomer}"
+                              DisplayMemberPath="Name"
+                              IsEditable="True" IsTextSearchEnabled="True"
+                              Margin="0,2,0,8"/>
+                    <TextBlock Text="仓库"/>
+                    <ComboBox Height="30" ItemsSource="{Binding Warehouses}"
+                              SelectedItem="{Binding SelectedWarehouse}"
+                              DisplayMemberPath="Name"
+                              IsEditable="True" IsTextSearchEnabled="True"
+                              Margin="0,2,0,8"/>
 
                     <Button Content="加载报表" Command="{Binding LoadCommand}"
                             Height="38" Margin="0,20,0,8" FontSize="14"
@@ -65,36 +69,51 @@
         </Border>
 
         <!-- Right Panel: Results -->
-        <Border Grid.Column="1" Margin="8,0,0,0">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+        <Grid Grid.Column="1" Margin="8,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="{Binding ResultTitle}"
-                           FontSize="16" FontWeight="Bold"
-                           Margin="0,0,0,8"/>
+            <TextBlock Grid.Row="0" Text="{Binding ResultTitle}"
+                       FontSize="16" FontWeight="Bold"
+                       Margin="0,0,0,8"/>
 
-                <DataGrid Grid.Row="1"
-                          ItemsSource="{Binding ResultsView}"
-                          AutoGenerateColumns="True"
-                          IsReadOnly="True"
-                          CanUserAddRows="False"
-                          CanUserDeleteRows="False"
-                          SelectionMode="Single"
-                          GridLinesVisibility="All"
-                          AlternatingRowBackground="#f8f9fa"
-                          RowHeaderWidth="40"/>
+            <!-- Year/Month filter — only visible for inventory monthly report -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8"
+                        Visibility="{Binding IsInventoryReport, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="年度" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox Width="90" Height="28"
+                          ItemsSource="{x:Static vm:ReportsViewModel.YearList}"
+                          SelectedItem="{Binding SelectedYear}" Margin="0,0,8,0"/>
+                <TextBlock Text="月份" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox Width="80" Height="28"
+                          ItemsSource="{x:Static vm:ReportsViewModel.MonthList}"
+                          SelectedItem="{Binding SelectedMonth}"/>
+            </StackPanel>
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal"
-                            Margin="0,8,0,0">
-                    <TextBlock Text="记录数: " FontSize="13" Foreground="#7f8c8d"/>
-                    <TextBlock Text="{Binding ResultsTable.Rows.Count, FallbackValue=0, TargetNullValue=0}"
-                               FontSize="13" Foreground="#2c3e50" FontWeight="Bold"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+            <DataGrid Grid.Row="2"
+                      ItemsSource="{Binding ResultsView}"
+                      AutoGenerateColumns="True"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"
+                      GridLinesVisibility="All"
+                      AlternatingRowBackground="#f8f9fa"
+                      RowHeaderWidth="40"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      MinHeight="200"/>
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal"
+                        Margin="0,8,0,0">
+                <TextBlock Text="记录数: " FontSize="13" Foreground="#7f8c8d"/>
+                <TextBlock Text="{Binding ResultsTable.Rows.Count, FallbackValue=0, TargetNullValue=0}"
+                           FontSize="13" Foreground="#2c3e50" FontWeight="Bold"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

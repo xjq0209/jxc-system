@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using JxcApi.Data;
 using JxcApi.Models;
@@ -51,6 +51,15 @@ public class UsersController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(UserRequest req)
     {
+        if (string.IsNullOrWhiteSpace(req.Username))
+            return BadRequest(new { message = "用户名不能为空" });
+
+        if (string.IsNullOrWhiteSpace(req.Password) || req.Password.Length < 6)
+            return BadRequest(new { message = "密码至少6个字符" });
+
+        if (await _db.Users.AnyAsync(u => u.Username == req.Username))
+            return BadRequest(new { message = "用户名已存在" });
+
         var user = new User
         {
             Username = req.Username,
@@ -79,6 +88,11 @@ public class UsersController : ControllerBase
         var exist = await _db.Users.FindAsync(id);
         if (exist == null) return NotFound();
 
+        if (string.IsNullOrWhiteSpace(req.Username))
+            return BadRequest(new { message = "用户名不能为空" });
+        if (req.Username != exist.Username && await _db.Users.AnyAsync(u => u.Username == req.Username))
+            return BadRequest(new { message = "用户名已存在" });
+
         exist.Username = req.Username;
         exist.DisplayName = req.DisplayName;
         exist.RoleId = req.RoleId;
@@ -105,6 +119,14 @@ public class UsersController : ControllerBase
     {
         var u = await _db.Users.FindAsync(id);
         if (u == null) return NotFound();
+
+        // 保护：防止删除最后一个管理员账号
+        var adminRole = await _db.Roles.FirstOrDefaultAsync(r => r.Name == "管理员");
+        var isLastAdmin = adminRole != null && u.RoleId == adminRole.Id
+            && await _db.Users.CountAsync(u2 => u2.RoleId == adminRole.Id && u2.IsActive) <= 1;
+        if (isLastAdmin)
+            return BadRequest(new { message = "不能删除最后一个管理员账号。" });
+
         _db.Users.Remove(u);
         await _db.SaveChangesAsync();
         return NoContent();

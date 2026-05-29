@@ -71,12 +71,48 @@ public class OrderEditRequest
     public List<OrderItemEditRequest> Items { get; set; } = new();
 }
 
-public class OrderItemEditRequest
+public class OrderItemEditRequest : System.ComponentModel.INotifyPropertyChanged
 {
-    public int ProductId { get; set; }
-    public decimal Quantity { get; set; }
-    public decimal Price { get; set; }
-    public decimal Amount { get; set; }
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    private int _productId;
+    public int ProductId
+    {
+        get => _productId;
+        set { _productId = value; OnPropertyChanged(); }
+    }
+
+    private string _productName = "";
+    public string ProductName
+    {
+        get => _productName;
+        set { _productName = value; OnPropertyChanged(); }
+    }
+
+    private decimal _quantity;
+    public decimal Quantity
+    {
+        get => _quantity;
+        set { _quantity = value; RecalcAmount(); OnPropertyChanged(); }
+    }
+
+    private decimal _price;
+    public decimal Price
+    {
+        get => _price;
+        set { _price = value; RecalcAmount(); OnPropertyChanged(); }
+    }
+
+    private decimal _amount;
+    public decimal Amount
+    {
+        get => _amount;
+        private set { _amount = value; OnPropertyChanged(); }
+    }
+
+    private void RecalcAmount() { Amount = Quantity * Price; }
+    private void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(name));
 }
 
 public class WarehouseLiteDto
@@ -96,5 +132,20 @@ public class CustomerLiteDto
 
     public override bool Equals(object? obj) =>
         obj is CustomerLiteDto other && other.Id == Id;
+    public override int GetHashCode() => Id.GetHashCode();
+}
+
+public class ProductLiteDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Spec { get; set; } = "";
+    public decimal SalePrice { get; set; }
+    public decimal PurchasePrice { get; set; }
+
+    public decimal Price => SalePrice;
+
+    public override bool Equals(object? obj) =>
+        obj is ProductLiteDto other && other.Id == Id;
     public override int GetHashCode() => Id.GetHashCode();
 }

@@ -16,8 +16,16 @@ public partial class ContractsViewModel : ObservableObject
     [ObservableProperty] private ContractDto? _selectedContract;
     [ObservableProperty] private string _searchKeyword = "";
 
+    // Status filter
+    public ObservableCollection<KeyValuePair<int?, string>> Statuses { get; } = new()
+    {
+        new(null, "全部状态"), new(0, "草稿"), new(1, "已签"), new(2, "完成"), new(3, "终止")
+    };
+    [ObservableProperty] private KeyValuePair<int?, string> _selectedStatus = new(null, "全部状态");
+
     // Edit form
     [ObservableProperty] private ContractDto _editContract = new();
+    [ObservableProperty] private decimal _editTotalAmount;
     [ObservableProperty] private bool _isEditing;
 
     // Dropdown data
@@ -36,18 +44,26 @@ public partial class ContractsViewModel : ObservableObject
 
     public ContractsViewModel(ApiClient api) { _api = api; }
 
+    partial void OnSelectedStatusChanged(KeyValuePair<int?, string> value) => LoadCommand.Execute(null);
+
     [RelayCommand]
     public async Task Load()
     {
-        var list = await _api.GetListAsync<ContractDto>("api/contracts");
+        var url = "api/contracts";
+        if (SelectedStatus.Key != null) url += $"?status={SelectedStatus.Key}";
+        var list = await _api.GetPaginatedListAsync<ContractDto>(url);
         Contracts = new ObservableCollection<ContractDto>(list);
     }
 
     [RelayCommand]
     private async Task Search()
     {
-        var list = await _api.GetListAsync<ContractDto>(
-            $"api/contracts?keyword={Uri.EscapeDataString(SearchKeyword)}");
+        var url = "api/contracts";
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(SearchKeyword)) parts.Add($"keyword={Uri.EscapeDataString(SearchKeyword)}");
+        if (SelectedStatus.Key != null) parts.Add($"status={SelectedStatus.Key}");
+        if (parts.Count > 0) url += "?" + string.Join("&", parts);
+        var list = await _api.GetPaginatedListAsync<ContractDto>(url);
         Contracts = new ObservableCollection<ContractDto>(list);
     }
 
@@ -58,6 +74,7 @@ public partial class ContractsViewModel : ObservableObject
         {
             EditContract = new ContractDto();
             EditProductLines = new ObservableCollection<ContractProductLineDto>();
+            SubscribeProductLines();
             SelectedCustomer = null;
             SelectedTemplate = null;
             await LoadReferences();
@@ -121,6 +138,7 @@ public partial class ContractsViewModel : ObservableObject
 
         // Serialize product lines and recalculate total
         RecalculateTotalAmount();
+        EditContract.TotalAmount = EditTotalAmount;
         EditContract.Products = JsonSerializer.Serialize(EditProductLines);
 
         if (EditContract.Id == 0)
@@ -171,7 +189,6 @@ public partial class ContractsViewModel : ObservableObject
         if (existing != null)
         {
             existing.Quantity += 1;
-            existing.Amount = existing.Quantity * existing.Price;
         }
         else
         {
@@ -181,8 +198,7 @@ public partial class ContractsViewModel : ObservableObject
                 Name = SelectedProduct.Name,
                 Spec = SelectedProduct.Spec,
                 Quantity = 1,
-                Price = SelectedProduct.Price,
-                Amount = SelectedProduct.Price
+                Price = SelectedProduct.Price
             };
             EditProductLines.Add(line);
         }
@@ -202,21 +218,38 @@ public partial class ContractsViewModel : ObservableObject
 
     private void RecalculateTotalAmount()
     {
-        foreach (var line in EditProductLines)
-            line.Amount = line.Quantity * line.Price;
-        EditContract.TotalAmount = EditProductLines.Sum(l => l.Amount);
+        EditTotalAmount = EditProductLines.Sum(l => l.Amount);
+    }
+
+    private void SubscribeProductLines()
+    {
+        void OnChanged(object? s, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ContractProductLineDto.Amount))
+                RecalculateTotalAmount();
+        }
+        EditProductLines.CollectionChanged += (_, e) =>
+        {
+            if (e.NewItems != null)
+                foreach (ContractProductLineDto item in e.NewItems)
+                    item.PropertyChanged += OnChanged;
+            if (e.OldItems != null)
+                foreach (ContractProductLineDto item in e.OldItems)
+                    item.PropertyChanged -= OnChanged;
+            RecalculateTotalAmount();
+        };
     }
 
     [RelayCommand]
     private async Task LoadReferences()
     {
-        var customers = await _api.GetListAsync<CustomerLiteDto>("api/customers");
+        var customers = await _api.GetPaginatedListAsync<CustomerLiteDto>("api/customers?pageSize=200");
         Customers = new ObservableCollection<CustomerLiteDto>(customers);
 
         var templates = await _api.GetListAsync<ContractTemplateLiteDto>("api/contract-templates");
         Templates = new ObservableCollection<ContractTemplateLiteDto>(templates);
 
-        var products = await _api.GetListAsync<ProductLiteDto>("api/products");
+        var products = await _api.GetPaginatedListAsync<ProductLiteDto>("api/products?pageSize=200");
         Products = new ObservableCollection<ProductLiteDto>(products);
     }
 }
@@ -234,31 +267,32 @@ public class ContractDto
     public string Products { get; set; } = "";
     public decimal TotalAmount { get; set; }
     public int Status { get; set; }
+    public string StatusDisplay => Status switch { 0 => "草稿", 1 => "已签", 2 => "完成", 3 => "终止", _ => Status.ToString() };
     public DateTime? SignDate { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
 }
 
-public class ContractProductLineDto
+public class ContractProductLineDto : System.ComponentModel.INotifyPropertyChanged
 {
-    public int ProductId { get; set; }
-    public string Name { get; set; } = "";
-    public string Spec { get; set; } = "";
-    public decimal Quantity { get; set; }
-    public decimal Price { get; set; }
-    public decimal Amount { get; set; }
-}
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 
-public class ProductLiteDto
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = "";
-    public string Spec { get; set; } = "";
-    public decimal Price { get; set; }
+    private int _productId;
+    public int ProductId { get => _productId; set { _productId = value; Notify(); } }
+    private string _name = "";
+    public string Name { get => _name; set { _name = value; Notify(); } }
+    private string _spec = "";
+    public string Spec { get => _spec; set { _spec = value; Notify(); } }
+    private decimal _quantity;
+    public decimal Quantity { get => _quantity; set { _quantity = value; Recalc(); Notify(); } }
+    private decimal _price;
+    public decimal Price { get => _price; set { _price = value; Recalc(); Notify(); } }
+    private decimal _amount;
+    public decimal Amount { get => _amount; private set { _amount = value; Notify(); } }
 
-    public override bool Equals(object? obj) =>
-        obj is ProductLiteDto other && other.Id == Id;
-    public override int GetHashCode() => Id.GetHashCode();
+    private void Recalc() { Amount = Quantity * Price; }
+    private void Notify([System.Runtime.CompilerServices.CallerMemberName] string? n = null)
+        => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(n));
 }
 
 public class ContractTemplateLiteDto

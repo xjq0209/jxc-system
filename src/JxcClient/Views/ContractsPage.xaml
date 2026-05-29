@@ -23,12 +23,19 @@
             <Button Content="删除" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
             <Button Content="生成PDF" Width="72" Height="32" Margin="8,0,0,0"
                     Command="{Binding GeneratePdfCommand}"/>
+            <ComboBox Width="80" Height="32" Margin="16,0,0,0"
+                      ItemsSource="{Binding Statuses}"
+                      SelectedItem="{Binding SelectedStatus}"
+                      DisplayMemberPath="Value"/>
         </StackPanel>
 
         <!-- DataGrid -->
         <DataGrid Grid.Row="1" ItemsSource="{Binding Contracts}"
                   SelectedItem="{Binding SelectedContract}" AutoGenerateColumns="False"
                   IsReadOnly="True" SelectionMode="Single">
+            <DataGrid.InputBindings>
+                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding EditCommand}"/>
+            </DataGrid.InputBindings>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="合同编号" Binding="{Binding Code}" Width="120"/>
                 <DataGridTextColumn Header="客户" Binding="{Binding CustomerName}" Width="150"/>
@@ -52,7 +59,7 @@
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="合同金额" Binding="{Binding TotalAmount}"
                                    Width="100"/>
-                <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="90"/>
+                <DataGridTextColumn Header="状态" Binding="{Binding StatusDisplay}" Width="70"/>
                 <DataGridTextColumn Header="签订日期" Binding="{Binding SignDate,
                     StringFormat='{}{0:yyyy-MM-dd}'}" Width="110"/>
                 <DataGridTextColumn Header="开始日期" Binding="{Binding StartDate,
@@ -131,7 +138,7 @@
 
                         <!-- TotalAmount (readonly) -->
                         <TextBlock Text="合同金额" Margin="0,8,0,0"/>
-                        <TextBox Height="30" Text="{Binding EditContract.TotalAmount,
+                        <TextBox Height="30" Text="{Binding EditTotalAmount,
                             StringFormat=N2}" IsReadOnly="True" Background="#F0F0F0"/>
 
                         <!-- Status -->

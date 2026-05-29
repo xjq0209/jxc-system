@@ -4,16 +4,18 @@ using JxcApi.Data;
 
 namespace JxcApi.Controllers;
 
-[ApiController, Route("api/[controller]")]
+[ApiController, Route("api/audit-logs")]
 public class AuditLogsController : ControllerBase
 {
     private readonly AppDbContext _db;
     public AuditLogsController(AppDbContext db) { _db = db; }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll(int? userId, DateTime? startDate, DateTime? endDate, string? entityType)
+    public async Task<IActionResult> GetAll(
+        int? userId, DateTime? startDate, DateTime? endDate, string? entityType,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 50)
     {
-        var q = _db.AuditLogs.AsQueryable();
+        var q = _db.AuditLogs.Include(l => l.User).AsQueryable();
 
         if (userId.HasValue)
             q = q.Where(l => l.UserId == userId.Value);
@@ -24,9 +26,9 @@ public class AuditLogsController : ControllerBase
         if (!string.IsNullOrWhiteSpace(entityType))
             q = q.Where(l => l.EntityType == entityType);
 
-        var logs = await q
-            .OrderByDescending(l => l.CreatedAt)
-            .Take(500)
+        var total = await q.CountAsync();
+        var items = await q.OrderByDescending(a => a.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(l => new AuditLogDto
             {
                 Id = l.Id,
@@ -40,7 +42,7 @@ public class AuditLogsController : ControllerBase
             })
             .ToListAsync();
 
-        return Ok(logs);
+        return Ok(new { total, page, pageSize, items });
     }
 }
 

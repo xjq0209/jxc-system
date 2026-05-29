@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -8,6 +9,7 @@ using JxcApi.Data;
 
 namespace JxcApi.Controllers;
 
+[AllowAnonymous]
 [ApiController, Route("api/[controller]")]
 public class AuthController : ControllerBase
 {

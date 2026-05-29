@@ -47,25 +47,11 @@
               "target": "Package",
               "version": "[4.2.0, )"
             },
-            "DocumentFormat.OpenXml": {
+            "ClosedXML": {
               "target": "Package",
-              "version": "[3.*, )"
-            },
-            "EPPlus": {
-              "target": "Package",
-              "version": "[8.5.4, )"
+              "version": "[0.104.2, )"
             },
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
-              "target": "Package",
-              "version": "[8.0.*, )"
-            },
-            "Microsoft.AspNetCore.OpenApi": {
-              "target": "Package",
-              "version": "[8.0.27, )"
-            },
-            "Microsoft.EntityFrameworkCore.Design": {
-              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
-              "suppressParent": "All",
               "target": "Package",
               "version": "[8.0.*, )"
             },
@@ -73,17 +59,13 @@
               "target": "Package",
               "version": "[8.0.*, )"
             },
-            "Npgsql.EntityFrameworkCore.PostgreSQL": {
+            "PDFsharp": {
               "target": "Package",
-              "version": "[8.0.*, )"
+              "version": "[6.1.1, )"
             },
             "QuestPDF": {
               "target": "Package",
-              "version": "[2026.5.0, )"
-            },
-            "Swashbuckle.AspNetCore": {
-              "target": "Package",
-              "version": "[6.6.2, )"
+              "version": "[2024.12.0, )"
             }
           },
           "imports": [

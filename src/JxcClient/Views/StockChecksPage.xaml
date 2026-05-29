@@ -13,12 +13,10 @@
         <!-- Toolbar -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <Button Content="刷新" Width="72" Height="32" Command="{Binding LoadCommand}"/>
-            <Button Content="新增盘点" Width="72" Height="32" Margin="8,0"
+            <Button Content="新增盘点" Width="96" Height="32" Margin="8,0"
                     Command="{Binding OpenAddCommand}"/>
             <Button Content="查看详情" Width="96" Height="32" Margin="8,0"
                     Command="{Binding ViewDetailCommand}"/>
-            <Button Content="完成盘点" Width="84" Height="32" Margin="8,0"
-                    Command="{Binding CompleteCommand}"/>
             <Button Content="删除" Width="72" Height="32" Margin="8,0"
                     Command="{Binding DeleteCommand}"/>
         </StackPanel>
@@ -27,6 +25,9 @@
         <DataGrid Grid.Row="1" ItemsSource="{Binding Checks}"
                   SelectedItem="{Binding SelectedCheck}" AutoGenerateColumns="False"
                   IsReadOnly="True" SelectionMode="Single">
+            <DataGrid.InputBindings>
+                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ViewDetailCommand}"/>
+            </DataGrid.InputBindings>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="盘点单号" Binding="{Binding Code}" Width="140"/>
                 <DataGridTextColumn Header="仓库" Binding="{Binding WarehouseName}" Width="160"/>
@@ -82,11 +83,11 @@
                               AutoGenerateColumns="False" CanUserAddRows="False"
                               SelectionMode="Single">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="编码" Binding="{Binding ProductCode}"
+                            <DataGridTextColumn Header="编码" Binding="{Binding Product.Code}"
                                                Width="100" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="商品" Binding="{Binding ProductName}"
+                            <DataGridTextColumn Header="商品" Binding="{Binding Product.Name}"
                                                Width="180" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="规格" Binding="{Binding Spec}"
+                            <DataGridTextColumn Header="规格" Binding="{Binding Product.Spec}"
                                                Width="100" IsReadOnly="True"/>
                             <DataGridTextColumn Header="账面数量" Binding="{Binding BookQuantity,
                                 StringFormat=N2}" Width="90" IsReadOnly="True"/>
@@ -97,9 +98,14 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
+                    <TextBlock Grid.Row="1" Text="保存后状态自动变为「已完成」，差异自动计算。"
+                               Foreground="#7f8c8d" FontSize="12"
+                               VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                               Margin="0,0,0,8"/>
+
                     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
                                 Margin="0,12,0,0">
-                        <Button Content="保存" Width="80" Height="32"
+                        <Button Content="保存并完成" Width="100" Height="32"
                                 Command="{Binding SaveDetailCommand}"/>
                         <Button Content="取消" Width="80" Height="32" Margin="8,0,0,0"
                                 Command="{Binding CancelDetailCommand}"/>

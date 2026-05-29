@@ -21,34 +21,48 @@ public class PermissionMiddleware
         var role = context.User.FindFirst(ClaimTypes.Role)?.Value;
         if (string.IsNullOrEmpty(role))
         {
-            context.Response.StatusCode = 401;
+            context.Response.StatusCode = 403;
+            await context.Response.WriteAsJsonAsync(new { message = "无权限" });
+            return;
+        }
+
+        // Restrict workflow-transition endpoints to admin/finance only
+        var sensitiveActions = new[] { "/approve", "/ship", "/receive", "/return", "/sales-return" };
+        if (sensitiveActions.Any(a => context.Request.Path.Value?.EndsWith(a) == true)
+            && role != "管理员" && role != "财务")
+        {
+            context.Response.StatusCode = 403;
+            await context.Response.WriteAsJsonAsync(new { message = "无权限执行此操作" });
             return;
         }
 
         // 管理员有完全权限
         if (role == "管理员") { await _next(context); return; }
 
-        // For other roles, check the path prefix
-        var path = context.Request.Path.Value ?? "";
         var method = context.Request.Method;
 
         // Define role-based access rules
-        bool allowed = (role, path, method) switch
+        bool allowed = (role, method) switch
         {
-            ("采购员", var p, _) when p.Contains("/api/orders") && method != "DELETE" => true,
-            ("采购员", var p, _) when p.Contains("/api/customers") => true,
-            ("采购员", var p, _) when p.Contains("/api/products") && method == "GET" => true,
+            ("采购员", _) when context.Request.Path.StartsWithSegments("/api/orders") && method != "DELETE" => true,
+            ("采购员", _) when context.Request.Path.StartsWithSegments("/api/customers") => true,
+            ("采购员", "GET") when context.Request.Path.StartsWithSegments("/api/products") => true,
+            ("采购员", "GET") when context.Request.Path.StartsWithSegments("/api/warehouses") => true,
 
-            ("销售员", var p, _) when p.Contains("/api/orders") && method != "DELETE" => true,
-            ("销售员", var p, _) when p.Contains("/api/customers") => true,
-            ("销售员", var p, _) when p.Contains("/api/products") && method == "GET" => true,
+            ("销售员", _) when context.Request.Path.StartsWithSegments("/api/orders") && method != "DELETE" => true,
+            ("销售员", _) when context.Request.Path.StartsWithSegments("/api/customers") => true,
+            ("销售员", "GET") when context.Request.Path.StartsWithSegments("/api/products") => true,
+            ("销售员", _) when context.Request.Path.StartsWithSegments("/api/contracts") => true,
+            ("销售员", "GET") when context.Request.Path.StartsWithSegments("/api/warehouses") => true,
 
-            ("仓管员", var p, _) when p.Contains("/api/inventory") => true,
-            ("仓管员", var p, _) when p.Contains("/api/stock-checks") => true,
-            ("仓管员", var p, _) when p.Contains("/api/products") && method == "GET" => true,
+            ("仓管员", _) when context.Request.Path.StartsWithSegments("/api/inventory") => true,
+            ("仓管员", _) when context.Request.Path.StartsWithSegments("/api/stock-checks") => true,
+            ("仓管员", "GET") when context.Request.Path.StartsWithSegments("/api/products") => true,
+            ("仓管员", "GET") when context.Request.Path.StartsWithSegments("/api/warehouses") => true,
 
-            ("财务", var p, _) when p.Contains("/api/reports") => true,
-            ("财务", var p, _) when p.Contains("/api/contracts") && method == "GET" => true,
+            ("财务", _) when context.Request.Path.StartsWithSegments("/api/reports") => true,
+            ("财务", "GET") when context.Request.Path.StartsWithSegments("/api/contracts") => true,
+            ("财务", "GET") when context.Request.Path.StartsWithSegments("/api/orders") => true,
 
             _ => false
         };

@@ -14,19 +14,32 @@ public partial class SalesOrdersViewModel : ObservableObject
     [ObservableProperty] private OrderDto? _selectedOrder;
     [ObservableProperty] private string _searchKeyword = "";
 
+    // Filtering — simple string collections, default "全部"
+    public static List<string> YearList { get; } = PurchaseOrdersViewModel.YearList;
+    public static List<string> MonthList { get; } = PurchaseOrdersViewModel.MonthList;
+    [ObservableProperty] private string _selectedYear = "全部";
+    [ObservableProperty] private string _selectedMonth = "全部";
+
+    public ObservableCollection<KeyValuePair<int?, string>> Statuses { get; } = new()
+    {
+        new(null, "全部状态"), new(0, "草稿"), new(1, "待审批"), new(2, "已审批"), new(3, "已出库"), new(4, "已退货")
+    };
+    [ObservableProperty] private KeyValuePair<int?, string> _selectedStatus = new(null, "全部状态");
+
     // Edit form
     [ObservableProperty] private OrderEditRequest _editOrder = new();
+    [ObservableProperty] private decimal _editTotalAmount;
     [ObservableProperty] private bool _isEditing;
 
     // Dropdown data
     [ObservableProperty] private ObservableCollection<CustomerLiteDto> _customers = new();
     [ObservableProperty] private ObservableCollection<WarehouseLiteDto> _warehouses = new();
-    [ObservableProperty] private ObservableCollection<ProductForSaleDto> _products = new();
+    [ObservableProperty] private ObservableCollection<ProductLiteDto> _products = new();
 
     // Dropdown selections
     [ObservableProperty] private CustomerLiteDto? _selectedCustomer;
     [ObservableProperty] private WarehouseLiteDto? _selectedWarehouse;
-    [ObservableProperty] private ProductForSaleDto? _selectedProduct;
+    [ObservableProperty] private ProductLiteDto? _selectedProduct;
 
     // Product line inputs
     [ObservableProperty] private decimal _editQuantity = 1;
@@ -39,20 +52,31 @@ public partial class SalesOrdersViewModel : ObservableObject
     public SalesOrdersViewModel(ApiClient api) { _api = api; }
 
     // Status-dependent visibility
+    public bool CanDelete => SelectedOrder != null && SelectedOrder.Status == 0;
     public bool CanSubmit => SelectedOrder?.Status == 0;
     public bool CanApprove => SelectedOrder?.Status == 1;
     public bool CanShip => SelectedOrder?.Status == 2;
     public bool CanSalesReturn => SelectedOrder?.Status == 3;
 
+    partial void OnSelectedYearChanged(string value) => LoadCommand.Execute(null);
+    partial void OnSelectedMonthChanged(string value) => LoadCommand.Execute(null);
+    partial void OnSelectedStatusChanged(KeyValuePair<int?, string> value) => LoadCommand.Execute(null);
+
     partial void OnSelectedOrderChanged(OrderDto? value)
     {
+        OnPropertyChanged(nameof(CanDelete));
         OnPropertyChanged(nameof(CanSubmit));
         OnPropertyChanged(nameof(CanApprove));
         OnPropertyChanged(nameof(CanShip));
         OnPropertyChanged(nameof(CanSalesReturn));
     }
 
-    partial void OnSelectedProductChanged(ProductForSaleDto? value)
+    public decimal EditAmount => EditQuantity * EditPrice;
+
+    partial void OnEditQuantityChanged(decimal value) => OnPropertyChanged(nameof(EditAmount));
+    partial void OnEditPriceChanged(decimal value) => OnPropertyChanged(nameof(EditAmount));
+
+    partial void OnSelectedProductChanged(ProductLiteDto? value)
     {
         if (value != null)
             EditPrice = value.SalePrice;
@@ -61,14 +85,18 @@ public partial class SalesOrdersViewModel : ObservableObject
     [RelayCommand]
     public async Task Load()
     {
-        var list = await _api.GetListAsync<OrderDto>("api/orders?orderType=1");
+        var url = "api/orders?orderType=1";
+        if (SelectedYear != "全部") url += $"&year={SelectedYear}";
+        if (SelectedMonth != "全部") url += $"&month={SelectedMonth}";
+        if (SelectedStatus.Key != null) url += $"&status={SelectedStatus.Key}";
+        var list = await _api.GetPaginatedListAsync<OrderDto>(url);
         Orders = new ObservableCollection<OrderDto>(list);
     }
 
     [RelayCommand]
     private async Task Search()
     {
-        var list = await _api.GetListAsync<OrderDto>("api/orders?orderType=1");
+        var list = await _api.GetPaginatedListAsync<OrderDto>("api/orders?orderType=1");
         if (!string.IsNullOrWhiteSpace(SearchKeyword))
         {
             list = list.Where(o =>
@@ -83,15 +111,24 @@ public partial class SalesOrdersViewModel : ObservableObject
     [RelayCommand]
     private async Task Add()
     {
-        EditOrder = new OrderEditRequest();
-        EditProductLines = new ObservableCollection<OrderItemEditRequest>();
-        SelectedCustomer = null;
-        SelectedWarehouse = null;
-        SelectedProduct = null;
-        EditQuantity = 1;
-        EditPrice = 0;
-        await LoadReferences();
-        IsEditing = true;
+        try
+        {
+            EditOrder = new OrderEditRequest();
+            EditProductLines = new ObservableCollection<OrderItemEditRequest>();
+            SubscribeProductLines();
+            SelectedCustomer = null;
+            SelectedWarehouse = null;
+            SelectedProduct = null;
+            EditQuantity = 1;
+            EditPrice = 0;
+            await LoadReferences();
+            IsEditing = true;
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show("加载商品失败: " + ex.Message, "错误",
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+        }
     }
 
     [RelayCommand]
@@ -119,8 +156,7 @@ public partial class SalesOrdersViewModel : ObservableObject
             {
                 ProductId = i.ProductId,
                 Quantity = i.Quantity,
-                Price = i.Price,
-                Amount = i.Amount
+                Price = i.Price
             }) ?? Array.Empty<OrderItemEditRequest>()
         );
 
@@ -135,6 +171,7 @@ public partial class SalesOrdersViewModel : ObservableObject
         EditOrder.WarehouseId = SelectedWarehouse?.Id ?? 0;
         EditOrder.OrderType = 1;
         EditOrder.Items = EditProductLines.ToList();
+        EditOrder.TotalAmount = EditTotalAmount;
 
         if (EditOrder.Id == 0)
             await _api.PostAsync<OrderDto>("api/orders", EditOrder);
@@ -192,6 +229,24 @@ public partial class SalesOrdersViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task PrintPdf()
+    {
+        if (SelectedOrder == null) return;
+        try
+        {
+            var bytes = await _api.GetByteArrayAsync($"api/orders/{SelectedOrder.Id}/pdf");
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"{SelectedOrder.Code}.pdf");
+            await System.IO.File.WriteAllBytesAsync(path, bytes);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show($"生成PDF失败: {ex.Message}", "错误",
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+        }
+    }
+
+    [RelayCommand]
     private void AddProductLine()
     {
         if (SelectedProduct == null) return;
@@ -200,16 +255,15 @@ public partial class SalesOrdersViewModel : ObservableObject
         if (existing != null)
         {
             existing.Quantity += EditQuantity;
-            existing.Amount = existing.Quantity * existing.Price;
         }
         else
         {
             var line = new OrderItemEditRequest
             {
                 ProductId = SelectedProduct.Id,
-                Quantity = EditQuantity,
+                ProductName = SelectedProduct.Name,
                 Price = EditPrice,
-                Amount = EditQuantity * EditPrice
+                Quantity = EditQuantity
             };
             EditProductLines.Add(line);
         }
@@ -229,35 +283,38 @@ public partial class SalesOrdersViewModel : ObservableObject
 
     private void RecalculateTotalAmount()
     {
-        foreach (var line in EditProductLines)
-            line.Amount = line.Quantity * line.Price;
-        EditOrder.TotalAmount = EditProductLines.Sum(l => l.Amount);
+        EditTotalAmount = EditProductLines.Sum(l => l.Amount);
+    }
+
+    private void SubscribeProductLines()
+    {
+        void OnLineAmountChanged(object? s, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(OrderItemEditRequest.Amount))
+                RecalculateTotalAmount();
+        }
+        EditProductLines.CollectionChanged += (_, e) =>
+        {
+            if (e.NewItems != null)
+                foreach (OrderItemEditRequest item in e.NewItems)
+                    item.PropertyChanged += OnLineAmountChanged;
+            if (e.OldItems != null)
+                foreach (OrderItemEditRequest item in e.OldItems)
+                    item.PropertyChanged -= OnLineAmountChanged;
+            RecalculateTotalAmount();
+        };
     }
 
     [RelayCommand]
     private async Task LoadReferences()
     {
-        var customers = await _api.GetListAsync<CustomerLiteDto>("api/customers?type=0");
+        var customers = await _api.GetPaginatedListAsync<CustomerLiteDto>("api/customers?type=0&pageSize=200");
         Customers = new ObservableCollection<CustomerLiteDto>(customers);
 
         var warehouses = await _api.GetListAsync<WarehouseLiteDto>("api/warehouses");
         Warehouses = new ObservableCollection<WarehouseLiteDto>(warehouses);
 
-        var products = await _api.GetListAsync<ProductForSaleDto>("api/products");
-        Products = new ObservableCollection<ProductForSaleDto>(products);
+        var products = await _api.GetPaginatedListAsync<ProductLiteDto>("api/products?pageSize=200");
+        Products = new ObservableCollection<ProductLiteDto>(products);
     }
-}
-
-// View-specific DTOs
-
-public class ProductForSaleDto
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = "";
-    public string Spec { get; set; } = "";
-    public decimal SalePrice { get; set; }
-
-    public override bool Equals(object? obj) =>
-        obj is ProductForSaleDto other && other.Id == Id;
-    public override int GetHashCode() => Id.GetHashCode();
 }

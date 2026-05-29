@@ -1,0 +1,191 @@
+<UserControl x:Class="JxcClient.Views.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="CardButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,0,24">
+            <!-- 标题 -->
+            <TextBlock Text="进销存管理系统" FontSize="36" FontWeight="Bold" Foreground="#2c3e50" Margin="0,0,0,4"/>
+            <TextBlock FontSize="16" Foreground="#7f8c8d" Margin="0,0,0,24">
+                <Run Text="版本 "/><Run Text="{Binding Version}" FontWeight="Bold"/>
+                <Run Text="  ·  最后更新 "/><Run Text="{Binding LastUpdated}"/>
+            </TextBlock>
+
+            <!-- 统计卡片 -->
+            <TextBlock Text="数据概览" FontSize="20" FontWeight="Bold" Foreground="#2c3e50" Margin="0,0,0,12"
+                       Visibility="{Binding StatsLoaded, Converter={StaticResource BoolToVis}}"/>
+            <WrapPanel Margin="0,0,0,20" Visibility="{Binding StatsLoaded, Converter={StaticResource BoolToVis}}">
+                <Border Background="#3498db" Width="140" Height="80" CornerRadius="8" Margin="0,0,10,10" Padding="12">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ProductCount}" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="商品" FontSize="12" Foreground="#ecf0f1"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#e67e22" Width="140" Height="80" CornerRadius="8" Margin="0,0,10,10" Padding="12">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CustomerCount}" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="客户/供应商" FontSize="12" Foreground="#ecf0f1"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#27ae60" Width="140" Height="80" CornerRadius="8" Margin="0,0,10,10" Padding="12">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding OrderCount}" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="订单" FontSize="12" Foreground="#ecf0f1"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#8e44ad" Width="140" Height="80" CornerRadius="8" Margin="0,0,10,10" Padding="12">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding InventoryCount}" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="库存数量" FontSize="12" Foreground="#ecf0f1"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#e74c3c" Width="140" Height="80" CornerRadius="8" Margin="0,0,10,10" Padding="12">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding UserCount}" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="用户" FontSize="12" Foreground="#ecf0f1"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <!-- 功能卡片（点击跳转） -->
+            <TextBlock Text="功能概览（点击卡片跳转）" FontSize="20" FontWeight="Bold" Foreground="#2c3e50" Margin="0,0,0,12"/>
+            <WrapPanel Margin="0,0,0,24">
+                <!-- 商品管理 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="ProductCard_Click">
+                    <Border Background="#3498db" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="📦 商品管理" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="商品+分类，库存预警" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 客户管理 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="CustomerCard_Click">
+                    <Border Background="#e67e22" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="👥 客户管理" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="客户信息管理" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 供应商管理 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="SupplierCard_Click">
+                    <Border Background="#d35400" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="🏭 供应商管理" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="供应商信息管理" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 合同管理 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="ContractCard_Click">
+                    <Border Background="#9b59b6" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="📝 合同管理" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="模板+PDF 一键生成" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 进货管理 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="PurchaseCard_Click">
+                    <Border Background="#1abc9c" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="📥 进货管理" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="采购订单→入库→退货" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 销售管理 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="SalesCard_Click">
+                    <Border Background="#e74c3c" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="📤 销售管理" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="销售订单→出库→退货" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 库存管理 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="InventoryCard_Click">
+                    <Border Background="#2ecc71" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="🏪 库存管理" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="流水+调拨+盘点+预警" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 财务报表 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="ReportCard_Click">
+                    <Border Background="#f39c12" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="📊 财务报表" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="采购/销售/利润/库存报表" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+                <!-- 审计日志 -->
+                <Button Width="200" Height="90" Margin="0,0,12,12" Style="{StaticResource CardButton}" Click="AuditCard_Click">
+                    <Border Background="#8e44ad" Height="90" CornerRadius="8" Padding="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="🛡️ 审计日志" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="操作记录追溯查询" FontSize="12" Foreground="#ecf0f1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+            </WrapPanel>
+
+            <!-- 系统工具 -->
+            <TextBlock Text="系统工具" FontSize="20" FontWeight="Bold" Foreground="#2c3e50" Margin="0,0,0,8"/>
+            <WrapPanel Margin="0,0,0,24">
+                <Border Background="#e74c3c" Width="160" Height="80" CornerRadius="8" Margin="0,0,12,0" Padding="12">
+                    <Button Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Command="{Binding BackupDatabaseCommand}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="💾 备份数据库" FontSize="15" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="下载 .db 备份文件" FontSize="11" Foreground="#f5b7b1" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </Border>
+            </WrapPanel>
+
+            <!-- 更新日志 -->
+            <TextBlock Text="更新日志" FontSize="20" FontWeight="Bold" Foreground="#2c3e50" Margin="0,0,0,12"/>
+            <ItemsControl ItemsSource="{Binding UpdateLog}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#f8f9fa" CornerRadius="6" Padding="12" Margin="0,0,0,8" BorderBrush="#dee2e6" BorderThickness="1">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Background="#3498db" CornerRadius="4" Padding="6,2">
+                                        <TextBlock Text="{Binding Version}" Foreground="White" FontWeight="Bold" FontSize="13"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Date}" Foreground="#7f8c8d" FontSize="13" Margin="8,2,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Description}" FontSize="14" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 合作联系 -->
+            <TextBlock Text="合作定制 联系 VX: x2181536899" FontSize="11"
+                       Foreground="#95a5a6" HorizontalAlignment="Right" Margin="0,16,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

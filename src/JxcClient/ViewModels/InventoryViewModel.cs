@@ -36,7 +36,7 @@ public partial class InventoryViewModel : ObservableObject
     [RelayCommand]
     public async Task Load()
     {
-        var list = await _api.GetListAsync<InventoryDto>("api/inventory");
+        var list = await _api.GetPaginatedListAsync<InventoryDto>("api/inventory");
         Stocks = new ObservableCollection<InventoryDto>(list);
         await LoadTransferReferences();
     }
@@ -49,7 +49,7 @@ public partial class InventoryViewModel : ObservableObject
             url += $"&warehouseId={FilterWarehouseId.Value}";
         if (LowStockOnly)
             url += "&lowStock=true";
-        var list = await _api.GetListAsync<InventoryDto>(url);
+        var list = await _api.GetPaginatedListAsync<InventoryDto>(url);
         Stocks = new ObservableCollection<InventoryDto>(list);
     }
 
@@ -58,15 +58,12 @@ public partial class InventoryViewModel : ObservableObject
     {
         var url = "api/inventory/logs";
         var parts = new List<string>();
-        if (LogStartDate.HasValue)
-            parts.Add($"startDate={LogStartDate.Value:yyyy-MM-dd}");
-        if (LogEndDate.HasValue)
-            parts.Add($"endDate={LogEndDate.Value:yyyy-MM-dd}");
+        if (LogStartDate.HasValue) parts.Add($"startDate={LogStartDate.Value:yyyy-MM-dd}");
+        if (LogEndDate.HasValue) parts.Add($"endDate={LogEndDate.Value:yyyy-MM-dd}");
         if (!string.IsNullOrWhiteSpace(LogProductFilter))
             parts.Add($"keyword={Uri.EscapeDataString(LogProductFilter)}");
-        if (parts.Count > 0)
-            url += "?" + string.Join("&", parts);
-        var list = await _api.GetListAsync<InventoryLogDto>(url);
+        if (parts.Count > 0) url += "?" + string.Join("&", parts);
+        var list = await _api.GetPaginatedListAsync<InventoryLogDto>(url);
         Logs = new ObservableCollection<InventoryLogDto>(list);
     }
 
@@ -109,7 +106,7 @@ public partial class InventoryViewModel : ObservableObject
 
     public async Task LoadTransferReferences()
     {
-        var products = await _api.GetListAsync<ProductLiteDto>("api/products");
+        var products = await _api.GetPaginatedListAsync<ProductLiteDto>("api/products?pageSize=200");
         TransferProducts = new ObservableCollection<ProductLiteDto>(products);
 
         var warehouses = await _api.GetListAsync<WarehouseLiteDto>("api/warehouses");
@@ -139,22 +136,15 @@ public class InventoryLogDto
     public int Id { get; set; }
     public int ProductId { get; set; }
     public string ProductName { get; set; } = "";
-    public int FromWarehouseId { get; set; }
-    public string FromWarehouseName { get; set; } = "";
-    public int ToWarehouseId { get; set; }
-    public string ToWarehouseName { get; set; } = "";
-    public decimal Quantity { get; set; }
-    public int Type { get; set; }
-    public string Remark { get; set; } = "";
+    public string ProductCode { get; set; } = "";
+    public int WarehouseId { get; set; }
+    public string WarehouseName { get; set; } = "";
+    public int ChangeType { get; set; }
+    public decimal QuantityBefore { get; set; }
+    public decimal QuantityChange { get; set; }
+    public decimal QuantityAfter { get; set; }
     public DateTime CreatedAt { get; set; }
-    public string TypeDisplay => Type switch
-    {
-        0 => "入库",
-        1 => "出库",
-        2 => "调拨",
-        3 => "调整",
-        _ => "未知"
-    };
+    public string TypeDisplay => ChangeType switch { 0 => "入库", 1 => "出库", _ => "其他" };
 }
 
 

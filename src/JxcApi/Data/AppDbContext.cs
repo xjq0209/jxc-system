@@ -25,29 +25,35 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Product>(e =>
-        {
-            e.HasIndex(p => p.Code).IsUnique();
-        });
-
-        modelBuilder.Entity<Customer>(e =>
-        {
-            e.HasIndex(c => c.Code).IsUnique();
-        });
-
-        modelBuilder.Entity<Order>(e =>
-        {
-            e.HasIndex(o => o.Code).IsUnique();
-        });
-
-        modelBuilder.Entity<User>(e =>
-        {
-            e.HasIndex(u => u.Username).IsUnique();
-        });
-
+        // ── 唯一索引 ──
+        modelBuilder.Entity<Product>(e => { e.HasIndex(p => p.Code).IsUnique(); });
+        modelBuilder.Entity<Customer>(e => { e.HasIndex(c => c.Code).IsUnique(); });
+        modelBuilder.Entity<Order>(e => { e.HasIndex(o => o.Code).IsUnique(); });
+        modelBuilder.Entity<User>(e => { e.HasIndex(u => u.Username).IsUnique(); });
         modelBuilder.Entity<Inventory>(e =>
         {
             e.HasIndex(i => new { i.ProductId, i.WarehouseId }).IsUnique();
         });
+
+        // ── 全局防护：禁止级联删除 ──
+        // 所有外键关系改为 Restrict，防止误删操作连带清空关联数据
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
+            .SelectMany(e => e.GetForeignKeys()))
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+        }
+
+        // ── 例外：以下关系可以级联删除（子表数据独立存在无意义） ──
+        // Order → OrderItems（订单下的商品明细）
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(oi => oi.Order)
+            .WithMany(o => o.Items)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // StockCheck → StockCheckItems（盘点下的商品明细）
+        modelBuilder.Entity<StockCheckItem>()
+            .HasOne(sci => sci.StockCheck)
+            .WithMany(sc => sc.Items)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

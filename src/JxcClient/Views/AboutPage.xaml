@@ -1,0 +1,100 @@
+<UserControl x:Class="JxcClient.Views.AboutPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="40,20,40,40" MaxWidth="600">
+                <!-- Logo -->
+                <Border Width="96" Height="96" CornerRadius="20" Background="#1a73e8"
+                        HorizontalAlignment="Center" Margin="0,0,0,20">
+                    <Viewbox Stretch="Uniform" Margin="16">
+                        <Canvas Width="64" Height="64">
+                            <Rectangle Canvas.Left="10" Canvas.Top="30" Width="44" Height="28" RadiusX="4" RadiusY="4" Fill="White" Opacity="0.9"/>
+                            <Rectangle Canvas.Left="14" Canvas.Top="34" Width="14" Height="8" RadiusX="2" RadiusY="2" Fill="#fbbc04"/>
+                            <Rectangle Canvas.Left="32" Canvas.Top="34" Width="14" Height="8" RadiusX="2" RadiusY="2" Fill="#34a853"/>
+                            <Polyline Points="20,16 26,28 32,16" Stroke="White" StrokeThickness="3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="None"/>
+                            <Polyline Points="38,24 44,12 50,24" Stroke="White" StrokeThickness="3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="None"/>
+                        </Canvas>
+                    </Viewbox>
+                </Border>
+
+                <TextBlock Text="进销存管理系统" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                <TextBlock Text="{Binding Version, StringFormat='版本 {0}'}" FontSize="16" Foreground="#666" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                <TextBlock Text="{Binding Copyright}" FontSize="13" Foreground="#999" HorizontalAlignment="Center" Margin="0,0,0,24"/>
+
+                <!-- 功能列表 -->
+                <Border Background="#f8f9fa" CornerRadius="8" Padding="20" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="功能概览" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+                        <TextBlock Text="📦 商品管理" FontSize="13" Margin="0,0,0,4"/>
+                        <TextBlock Text="👥 客户/供应商管理" FontSize="13" Margin="0,0,0,4"/>
+                        <TextBlock Text="📥 进货管理（采购→审批→入库→退货）" FontSize="13" Margin="0,0,0,4"/>
+                        <TextBlock Text="📤 销售管理（销售→审批→出库→退货）" FontSize="13" Margin="0,0,0,4"/>
+                        <TextBlock Text="🏪 库存管理（调拨、盘点、流水）" FontSize="13" Margin="0,0,0,4"/>
+                        <TextBlock Text="📝 合同管理（模板、PDF生成）" FontSize="13" Margin="0,0,0,4"/>
+                        <TextBlock Text="📊 财务报表（6种报表+Excel导出）" FontSize="13"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 技术信息 -->
+                <Border Background="#f8f9fa" CornerRadius="8" Padding="20" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="技术信息" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+                        <TextBlock FontSize="13" Margin="0,0,0,4"><Run Text="版本: "/><Run Text="{Binding ClientVersion}" FontWeight="Bold"/></TextBlock>
+                        <TextBlock FontSize="13" Margin="0,0,0,4"><Run Text="数据库: "/><Run Text="SQLite 本地文件"/></TextBlock>
+                        <TextBlock FontSize="13"><Run Text="运行环境: "/><Run Text=".NET 8 / Windows "/><Run Text="{Binding Architecture}"/></TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- 授权状态 -->
+                <Border Background="#fff3e0"
+                        CornerRadius="8" Padding="20" Margin="0,0,0,8"
+                        BorderBrush="#ffb74d" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{Binding LicenseStatus}" FontSize="16" FontWeight="Bold" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding LicenseMessage}" FontSize="12" TextWrapping="Wrap"/>
+                        <Button Content="激活软件" Height="32" Width="120" Margin="0,12,0,0"
+                                Command="{Binding OpenActivationCommand}" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding Footer}" FontSize="11" Foreground="#bbb" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 激活对话框 -->
+        <Border Background="#80000000" Visibility="{Binding IsActivationOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="White" Width="480" Height="400" CornerRadius="8"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel Margin="24">
+                    <TextBlock Text="激活软件" FontSize="20" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="1. 将以下机器码发给开发商" FontSize="13" Foreground="#666" Margin="0,0,0,4"/>
+                    <Border Background="#f5f5f5" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding MachineCode}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
+                    <Button Content="📋 复制机器码" Height="28" Width="120" Margin="0,0,0,12"
+                            Command="{Binding CopyMachineCodeCommand}" HorizontalAlignment="Left" FontSize="12"/>
+
+                    <TextBlock Text="2. 输入开发商返回的激活码" FontSize="13" Foreground="#666" Margin="0,0,0,4"/>
+                    <TextBox Height="36" FontSize="16" FontFamily="Consolas"
+                             Text="{Binding ActivationCodeInput, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,8"/>
+
+                    <Button Content="🔑 激活" Height="36" FontSize="14"
+                            Background="#1a73e8" Foreground="White" BorderThickness="0"
+                            Command="{Binding ActivateCommand}" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="{Binding ActivationMessage}" FontSize="13" Foreground="#e65100"
+                               TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                    <Button Content="取消" Height="30" Command="{Binding CloseActivationCommand}"
+                            HorizontalAlignment="Right" Width="80" FontSize="12"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

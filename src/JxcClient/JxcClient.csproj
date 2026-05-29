@@ -8,19 +8,25 @@
     <UseWPF>true</UseWPF>
     <Version>1.2.0</Version>
     <AssemblyName>进销存管理系统</AssemblyName>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.*" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.18.0" />
+    <PackageReference Include="System.Management" Version="8.0.*" />
   </ItemGroup>
+
+
 
   <Target Name="CopyApiFiles" AfterTargets="Build">
     <ItemGroup>
       <ApiFiles Include="$(SolutionDir)src\JxcApi\bin\Debug\net8.0\*" Exclude="$(SolutionDir)src\JxcApi\bin\Debug\net8.0\JxcApi.pdb" />
+      <ApiRuntimes Include="$(SolutionDir)src\JxcApi\bin\Debug\net8.0\runtimes\**" />
     </ItemGroup>
     <Copy SourceFiles="@(ApiFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ApiRuntimes)" DestinationFolder="$(OutputPath)\runtimes\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

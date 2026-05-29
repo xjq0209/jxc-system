@@ -7,6 +7,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -14,12 +15,6 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBox Width="200" Height="32" FontSize="14"
                      Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
-            <ComboBox Width="120" Height="32" Margin="8,0"
-                      SelectedIndex="{Binding FilterTypeIndex}">
-                <ComboBoxItem Content="全部"/>
-                <ComboBoxItem Content="客户"/>
-                <ComboBoxItem Content="供应商"/>
-            </ComboBox>
             <Button Content="搜索" Width="72" Height="32" Margin="8,0"
                     Command="{Binding SearchCommand}"/>
             <Button Content="新增" Width="72" Height="32" Command="{Binding AddCommand}"/>
@@ -28,55 +23,36 @@
             <Button Content="删除" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
         </StackPanel>
 
+        <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Foreground="#666" FontSize="12" Margin="0,0,0,4"/>
+
         <!-- DataGrid -->
-        <DataGrid Grid.Row="1" ItemsSource="{Binding Customers}"
+        <DataGrid Grid.Row="2" x:Name="CustomersGrid"
+                  ItemsSource="{Binding Customers}"
                   SelectedItem="{Binding SelectedCustomer}" AutoGenerateColumns="False"
-                  IsReadOnly="True" SelectionMode="Single">
+                  IsReadOnly="True" SelectionMode="Single"
+                  MouseDoubleClick="CustomersGrid_MouseDoubleClick">
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="类型" Width="100">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <TextBlock>
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="客户"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Type}" Value="1">
-                                                <Setter Property="Text" Value="供应商"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="编码" Binding="{Binding Code}" Width="100"/>
-                <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="160"/>
+                <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="200"/>
                 <DataGridTextColumn Header="税号" Binding="{Binding TaxNo}" Width="120"/>
                 <DataGridTextColumn Header="联系人" Binding="{Binding Contact}" Width="100"/>
                 <DataGridTextColumn Header="电话" Binding="{Binding Phone}" Width="120"/>
-                <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="200"/>
+                <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="220"/>
                 <DataGridTextColumn Header="开户银行" Binding="{Binding BankName}" Width="140"/>
                 <DataGridTextColumn Header="银行账号" Binding="{Binding BankAccount}" Width="140"/>
             </DataGrid.Columns>
         </DataGrid>
 
         <!-- Edit overlay -->
-        <Border Grid.Row="1" Background="#80000000"
+        <Border Grid.Row="2" Background="#80000000"
                 Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
-            <Border Background="White" Width="520" Height="600" CornerRadius="8"
+            <Border Background="White" Width="520" Height="560" CornerRadius="8"
                     VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel Margin="24">
                     <TextBlock Text="{Binding EditCustomer.Id, StringFormat='客户 #{0}'}"
                                FontSize="18" FontWeight="Bold" Margin="0,0,0,16"/>
 
-                    <TextBlock Text="类型"/>
-                    <ComboBox Height="30" SelectedIndex="{Binding EditCustomer.Type}">
-                        <ComboBoxItem Content="客户"/>
-                        <ComboBoxItem Content="供应商"/>
-                    </ComboBox>
-                    <TextBlock Text="编码" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditCustomer.Code}"/>
+                    <TextBlock Text="编码"/><TextBox Height="30" Text="{Binding EditCustomer.Code}"/>
                     <TextBlock Text="名称" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditCustomer.Name}"/>
                     <TextBlock Text="税号" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditCustomer.TaxNo}"/>
                     <TextBlock Text="联系人" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditCustomer.Contact}"/>

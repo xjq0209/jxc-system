@@ -1,0 +1,73 @@
+<UserControl x:Class="JxcClient.Views.SuppliersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBox Width="200" Height="32" FontSize="14"
+                     Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Content="搜索" Width="72" Height="32" Margin="8,0"
+                    Command="{Binding SearchCommand}"/>
+            <Button Content="新增" Width="72" Height="32" Command="{Binding AddCommand}"/>
+            <Button Content="编辑" Width="72" Height="32" Margin="8,0"
+                    Command="{Binding EditCommand}"/>
+            <Button Content="删除" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Foreground="#666" FontSize="12" Margin="0,0,0,4"/>
+
+        <!-- DataGrid -->
+        <DataGrid Grid.Row="2" x:Name="SuppliersGrid"
+                  ItemsSource="{Binding Suppliers}"
+                  SelectedItem="{Binding SelectedSupplier}" AutoGenerateColumns="False"
+                  IsReadOnly="True" SelectionMode="Single"
+                  MouseDoubleClick="SuppliersGrid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="编码" Binding="{Binding Code}" Width="100"/>
+                <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="200"/>
+                <DataGridTextColumn Header="税号" Binding="{Binding TaxNo}" Width="120"/>
+                <DataGridTextColumn Header="联系人" Binding="{Binding Contact}" Width="100"/>
+                <DataGridTextColumn Header="电话" Binding="{Binding Phone}" Width="120"/>
+                <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="220"/>
+                <DataGridTextColumn Header="开户银行" Binding="{Binding BankName}" Width="140"/>
+                <DataGridTextColumn Header="银行账号" Binding="{Binding BankAccount}" Width="140"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Edit overlay -->
+        <Border Grid.Row="2" Background="#80000000"
+                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+            <Border Background="White" Width="520" Height="600" CornerRadius="8"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel Margin="24">
+                    <TextBlock Text="{Binding EditSupplier.Id, StringFormat='供应商 #{0}'}"
+                               FontSize="18" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="编码"/><TextBox Height="30" Text="{Binding EditSupplier.Code}"/>
+                    <TextBlock Text="名称" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditSupplier.Name}"/>
+                    <TextBlock Text="税号" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditSupplier.TaxNo}"/>
+                    <TextBlock Text="联系人" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditSupplier.Contact}"/>
+                    <TextBlock Text="电话" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditSupplier.Phone}"/>
+                    <TextBlock Text="地址" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditSupplier.Address}"/>
+                    <TextBlock Text="开户银行" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditSupplier.BankName}"/>
+                    <TextBlock Text="银行账号" Margin="0,8,0,0"/><TextBox Height="30" Text="{Binding EditSupplier.BankAccount}"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="保存" Width="80" Height="32" Command="{Binding SaveCommand}"/>
+                        <Button Content="取消" Width="80" Height="32" Margin="8,0,0,0"
+                                Command="{Binding CancelCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

@@ -4,18 +4,41 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using JxcApi.Data;
 
+var baseDir = AppContext.BaseDirectory;
+var logDir = Path.Combine(baseDir, "logs");
+Directory.CreateDirectory(logDir);
+
+// ── JWT 密钥：首次运行自动生成随机密钥并保存到 jwt.key ──
+var jwtKeyFile = Path.Combine(baseDir, "jwt.key");
+string jwtKey;
+if (File.Exists(jwtKeyFile))
+{
+    jwtKey = File.ReadAllText(jwtKeyFile).Trim();
+}
+else
+{
+    var randomBytes = new byte[64];
+    using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+    rng.GetBytes(randomBytes);
+    jwtKey = Convert.ToBase64String(randomBytes);
+    File.WriteAllText(jwtKeyFile, jwtKey);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Environment.EnvironmentName = "Development";
+// ── 用运行时密钥覆盖配置，AuthController 的 IConfiguration 也能读到同一个密钥 ──
+builder.Configuration["Jwt:Key"] = jwtKey;
+
 builder.WebHost.UseUrls("http://localhost:5090");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default"),
+        o => o.CommandTimeout(30))
+    .AddInterceptors(new JxcApi.Data.ForeignKeyPragmaInterceptor()));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var key = builder.Configuration["Jwt:Key"]!;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -24,25 +47,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
         };
     });
 
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddControllers(options =>
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter()));
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseMiddleware<JxcApi.Middleware.RequestLogMiddleware>(logDir);
 
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.UseMiddleware<JxcApi.Middleware.PermissionMiddleware>();
 app.UseMiddleware<JxcApi.Middleware.AuditMiddleware>();
 
@@ -70,7 +87,7 @@ using (var scope = app.Services.CreateScope())
         db.Users.Add(new JxcApi.Models.User
         {
             Username = "admin",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(Environment.GetEnvironmentVariable("JXC_ADMIN_PASSWORD") ?? "admin123"),
             DisplayName = "系统管理员",
             RoleId = db.Roles.First(r => r.Name == "管理员").Id
         });

@@ -26,8 +26,8 @@ public partial class AuditLogsViewModel : ObservableObject
         var url = "api/audit-logs";
         var parts = new List<string>();
 
-        if (!string.IsNullOrWhiteSpace(FilterUserId))
-            parts.Add($"userId={Uri.EscapeDataString(FilterUserId)}");
+        if (!string.IsNullOrWhiteSpace(FilterUserId) && int.TryParse(FilterUserId, out var uid))
+            parts.Add($"userId={uid}");
         if (!string.IsNullOrWhiteSpace(FilterEntityType))
             parts.Add($"entityType={Uri.EscapeDataString(FilterEntityType)}");
         if (FilterStartDate.HasValue)
@@ -38,7 +38,7 @@ public partial class AuditLogsViewModel : ObservableObject
         if (parts.Count > 0)
             url += "?" + string.Join("&", parts);
 
-        var list = await _api.GetListAsync<AuditLogDto>(url);
+        var list = await _api.GetPaginatedListAsync<AuditLogDto>(url);
         Logs = new ObservableCollection<AuditLogDto>(list);
     }
 

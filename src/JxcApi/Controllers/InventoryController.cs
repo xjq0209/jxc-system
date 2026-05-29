@@ -15,15 +15,17 @@ public class InventoryController : ControllerBase
     /// GET api/inventory — current stock with Product & Warehouse, optional keyword / warehouseId / lowStock
     /// </summary>
     [HttpGet]
-    public async Task<List<Inventory>> GetAll(
+    public async Task<IActionResult> GetAll(
         [FromQuery] string? keyword,
         [FromQuery] int? warehouseId,
-        [FromQuery] bool? lowStock)
+        [FromQuery] bool? lowStock,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
     {
         var q = _db.Inventories
             .Include(i => i.Product)
             .Include(i => i.Warehouse)
-            .AsQueryable();
+            .AsNoTracking();
 
         if (warehouseId.HasValue)
             q = q.Where(i => i.WarehouseId == warehouseId.Value);
@@ -34,18 +36,24 @@ public class InventoryController : ControllerBase
         if (lowStock == true)
             q = q.Where(i => i.Product!.MinStock > 0 && i.Quantity < i.Product!.MinStock);
 
-        return await q.OrderBy(i => i.Product!.Name).ToListAsync();
+        var total = await q.CountAsync();
+        var items = await q.OrderBy(i => i.Product!.Name)
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return Ok(new { total, page, pageSize, items });
     }
 
     /// <summary>
     /// GET api/inventory/logs — transaction log with Product & Warehouse, optional productId / warehouseId / startDate / endDate
     /// </summary>
     [HttpGet("logs")]
-    public async Task<List<InventoryLog>> GetLogs(
+    public async Task<IActionResult> GetLogs(
         [FromQuery] int? productId,
         [FromQuery] int? warehouseId,
+        [FromQuery] string? keyword,
         [FromQuery] DateTime? startDate,
-        [FromQuery] DateTime? endDate)
+        [FromQuery] DateTime? endDate,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
     {
         var q = _db.InventoryLogs
             .Include(l => l.Product)
@@ -58,13 +66,19 @@ public class InventoryController : ControllerBase
         if (warehouseId.HasValue)
             q = q.Where(l => l.WarehouseId == warehouseId.Value);
 
+        if (!string.IsNullOrWhiteSpace(keyword))
+            q = q.Where(l => l.Product!.Name.Contains(keyword) || l.Product!.Code.Contains(keyword));
+
         if (startDate.HasValue)
             q = q.Where(l => l.CreatedAt >= startDate.Value);
 
         if (endDate.HasValue)
             q = q.Where(l => l.CreatedAt <= endDate.Value);
 
-        return await q.OrderByDescending(l => l.CreatedAt).ToListAsync();
+        var total = await q.CountAsync();
+        var items = await q.OrderByDescending(l => l.CreatedAt)
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return Ok(new { total, page, pageSize, items });
     }
 
     /// <summary>
@@ -76,65 +90,62 @@ public class InventoryController : ControllerBase
         if (req.FromWarehouseId == req.ToWarehouseId)
             return BadRequest(new { message = "源仓库和目标仓库不能相同" });
 
-        // 1. Check source inventory exists and has enough quantity
+        if (req.Quantity <= 0)
+            return BadRequest(new { message = "调拨数量必须大于0" });
+
+        var warehouseIds = new[] { req.FromWarehouseId, req.ToWarehouseId };
+        if (await _db.Warehouses.CountAsync(w => warehouseIds.Contains(w.Id)) < 2)
+            return BadRequest(new { message = "源仓库或目标仓库不存在" });
+
         var sourceInv = await _db.Inventories
             .FirstOrDefaultAsync(i => i.ProductId == req.ProductId && i.WarehouseId == req.FromWarehouseId);
 
         if (sourceInv == null || sourceInv.Quantity < req.Quantity)
             return BadRequest(new { message = "源仓库库存不足" });
 
-        // 2. Ensure destination inventory exists (create if needed)
+        using var tx = await _db.Database.BeginTransactionAsync();
+
         var destInv = await _db.Inventories
             .FirstOrDefaultAsync(i => i.ProductId == req.ProductId && i.WarehouseId == req.ToWarehouseId);
 
         if (destInv == null)
         {
-            destInv = new Inventory
-            {
-                ProductId = req.ProductId,
-                WarehouseId = req.ToWarehouseId,
-                Quantity = 0
-            };
+            destInv = new Inventory { ProductId = req.ProductId, WarehouseId = req.ToWarehouseId, Quantity = 0 };
             _db.Inventories.Add(destInv);
             await _db.SaveChangesAsync();
         }
 
-        // 3. Create two InventoryLog entries
         var now = DateTime.UtcNow;
 
-        var outLog = new InventoryLog
+        _db.InventoryLogs.Add(new InventoryLog
         {
             ProductId = req.ProductId,
             WarehouseId = req.FromWarehouseId,
-            OrderId = 0,
-            ChangeType = 1, // out
+            OrderId = null,
+            ChangeType = 1,
             QuantityBefore = sourceInv.Quantity,
             QuantityChange = req.Quantity,
             QuantityAfter = sourceInv.Quantity - req.Quantity,
             CreatedAt = now
-        };
+        });
 
-        var inLog = new InventoryLog
+        _db.InventoryLogs.Add(new InventoryLog
         {
             ProductId = req.ProductId,
             WarehouseId = req.ToWarehouseId,
-            OrderId = 0,
-            ChangeType = 0, // in
+            OrderId = null,
+            ChangeType = 0,
             QuantityBefore = destInv.Quantity,
             QuantityChange = req.Quantity,
             QuantityAfter = destInv.Quantity + req.Quantity,
             CreatedAt = now
-        };
+        });
 
-        _db.InventoryLogs.Add(outLog);
-        _db.InventoryLogs.Add(inLog);
-
-        // 4. Update both inventory quantities
         sourceInv.Quantity -= req.Quantity;
         destInv.Quantity += req.Quantity;
 
-        // 5. Save
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return Ok(new { message = "调拨成功" });
     }

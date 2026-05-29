@@ -7,6 +7,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -22,10 +23,13 @@
             <Button Content="删除" Width="72" Height="32" Command="{Binding DeleteCommand}"/>
         </StackPanel>
 
+        <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Foreground="#666" FontSize="12" Margin="0,0,0,4"/>
+
         <!-- DataGrid -->
-        <DataGrid Grid.Row="1" ItemsSource="{Binding Products}"
+        <DataGrid Grid.Row="2" x:Name="ProductsGrid" ItemsSource="{Binding Products}"
                   SelectedItem="{Binding SelectedProduct}" AutoGenerateColumns="False"
-                  IsReadOnly="True" SelectionMode="Single">
+                  IsReadOnly="True" SelectionMode="Single"
+                  MouseDoubleClick="ProductsGrid_MouseDoubleClick">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="编码" Binding="{Binding Code}" Width="100"/>
                 <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="180"/>
@@ -40,7 +44,7 @@
         </DataGrid>
 
         <!-- Edit overlay -->
-        <Border Grid.Row="1" Background="#80000000"
+        <Border Grid.Row="2" Background="#80000000"
                 Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
             <Border Background="White" Width="480" Height="520" CornerRadius="8"
                     VerticalAlignment="Center" HorizontalAlignment="Center">

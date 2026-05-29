@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a73e8"/>
+      <stop offset="100%" style="stop-color:#0d47a1"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#e8f0fe"/>
+    </linearGradient>
+    <linearGradient id="arrowUp" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#34a853"/>
+      <stop offset="100%" style="stop-color:#1e8e3e"/>
+    </linearGradient>
+    <linearGradient id="arrowDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ea4335"/>
+      <stop offset="100%" style="stop-color:#c5221f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角背景 -->
+  <rect x="0" y="0" width="512" height="512" rx="96" ry="96" fill="url(#bg)"/>
+
+  <!-- 仓库/货架 主体 -->
+  <rect x="140" y="175" width="232" height="210" rx="16" fill="url(#box)" stroke="#b3cff7" stroke-width="3"/>
+  <rect x="155" y="190" width="202" height="4" rx="2" fill="#b3cff7"/>
+  <rect x="155" y="250" width="202" height="4" rx="2" fill="#b3cff7"/>
+  <rect x="155" y="310" width="202" height="4" rx="2" fill="#b3cff7"/>
+  <rect x="155" y="355" width="202" height="4" rx="2" fill="#b3cff7"/>
+
+  <!-- 货架上的箱子 -->
+  <rect x="168" y="202" width="56" height="42" rx="6" fill="#fbbc04" opacity="0.9"/>
+  <rect x="234" y="202" width="56" height="42" rx="6" fill="#34a853" opacity="0.9"/>
+  <rect x="165" y="262" width="60" height="42" rx="6" fill="#ea4335" opacity="0.9"/>
+  <rect x="235" y="262" width="56" height="42" rx="6" fill="#4285f4" opacity="0.9"/>
+  <rect x="170" y="320" width="50" height="30" rx="5" fill="#8e44ad" opacity="0.8"/>
+  <rect x="240" y="320" width="60" height="30" rx="5" fill="#fbbc04" opacity="0.8"/>
+
+  <!-- 箱子上标签 -->
+  <rect x="178" y="212" width="36" height="6" rx="2" fill="white" opacity="0.6"/>
+  <rect x="244" y="212" width="36" height="6" rx="2" fill="white" opacity="0.6"/>
+  <rect x="175" y="272" width="40" height="6" rx="2" fill="white" opacity="0.6"/>
+  <rect x="245" y="272" width="36" height="6" rx="2" fill="white" opacity="0.6"/>
+
+  <!-- 向上箭头（进货） -->
+  <rect x="90" y="310" width="70" height="36" rx="18" fill="url(#arrowUp)" opacity="0.95"/>
+  <polyline points="108,326 125,310 142,326" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="155" y="410" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="white" text-anchor="middle" opacity="0.8">进货</text>
+
+  <!-- 向下箭头（销售） -->
+  <rect x="352" y="310" width="70" height="36" rx="18" fill="url(#arrowDown)" opacity="0.95"/>
+  <polyline points="370,326 387,342 404,326" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="357" y="410" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="white" text-anchor="middle" opacity="0.8">销售</text>
+
+  <!-- 顶部文字 -->
+  <text x="256" y="130" font-family="Arial,sans-serif" font-size="40" font-weight="bold" fill="white" text-anchor="middle" letter-spacing="4">进销存</text>
+  <text x="256" y="158" font-family="Arial,sans-serif" font-size="18" fill="rgba(255,255,255,0.7)" text-anchor="middle" letter-spacing="2">管理系统</text>
+
+  <!-- 底部窄虚线 -->
+  <line x1="130" y1="438" x2="382" y2="438" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="256" y="470" font-family="Arial,sans-serif" font-size="14" fill="rgba(255,255,255,0.5)" text-anchor="middle">采购 · 库存 · 销售 · 财务</text>
+</svg>

@@ -30,30 +30,31 @@ public class AuditMiddleware
         var userIdStr = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         int.TryParse(userIdStr, out int userId);
 
+        await _next(context);
+
         var log = new AuditLog
         {
-            UserId = userId,
+            UserId = userId > 0 ? userId : null,
             Action = context.Request.Method,
             EntityType = context.Request.Path.Value ?? "",
             IpAddress = context.Connection.RemoteIpAddress?.ToString() ?? "",
             CreatedAt = DateTime.UtcNow
         };
 
-        // Extract entity ID from URL if present (e.g., /api/products/123 -> EntityType=products, EntityId=123)
         var segments = context.Request.Path.Value?.Split('/', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
         if (segments.Length >= 2)
         {
-            log.EntityType = segments[1]; // "products", "orders", etc.
+            log.EntityType = segments[1];
             if (segments.Length >= 3 && int.TryParse(segments[2], out int entityId))
                 log.EntityId = entityId;
         }
 
-        // Log minimal detail
-        log.Detail = JsonSerializer.Serialize(new { method = context.Request.Method, path = context.Request.Path.Value });
+        log.Detail = JsonSerializer.Serialize(new { method = context.Request.Method, path = context.Request.Path.Value, status = context.Response.StatusCode });
 
-        db.AuditLogs.Add(log);
-        await db.SaveChangesAsync();
-
-        await _next(context);
+        if (context.Response.StatusCode < 400)
+        {
+            db.AuditLogs.Add(log);
+            await db.SaveChangesAsync();
+        }
     }
 }

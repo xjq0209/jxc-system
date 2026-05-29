@@ -26,9 +26,12 @@
                 <Button Content="商品管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateProductsCommand}"
                         Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="客户/供应商" Style="{StaticResource NavButton}"
+                <Button Content="客户管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateCustomersCommand}"
                         Visibility="{Binding CanManageCustomers, Converter={StaticResource BoolToVis}}"/>
+                <Button Content="供应商管理" Style="{StaticResource NavButton}"
+                        Command="{Binding NavigateSuppliersCommand}"
+                        Visibility="{Binding CanManageSuppliers, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="合同管理" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateContractsCommand}"
                         Visibility="{Binding CanManageContracts, Converter={StaticResource BoolToVis}}"/>
@@ -44,8 +47,11 @@
                 <Button Content="财务报表" Style="{StaticResource NavButton}"
                         Command="{Binding NavigateReportsCommand}"
                         Visibility="{Binding CanViewReports, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="模板识别" Style="{StaticResource NavButton}"
-                        Command="{Binding NavigateTemplatesCommand}"/>
+                <Button Content="用户管理" Style="{StaticResource NavButton}"
+                        Command="{Binding NavigateUsersCommand}"/>
+                <Separator Margin="4,8" Background="#34495e" Height="1"/>
+                <Button Content="审计日志" Style="{StaticResource NavButton}"
+                        Command="{Binding NavigateAuditLogsCommand}"/>
             </StackPanel>
         </Border>
 

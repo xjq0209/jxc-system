@@ -7,6 +7,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <!-- Toolbar -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBox Width="200" Height="32" FontSize="14"
                      Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
@@ -18,8 +19,116 @@
                       IsChecked="{Binding LowStockOnly}"/>
         </StackPanel>
 
-        <DataGrid Grid.Row="1" ItemsSource="{Binding Stocks}"
-                  AutoGenerateColumns="True"
-                  IsReadOnly="True" SelectionMode="Single"/>
+        <TabControl Grid.Row="1">
+            <!-- ===== 库存列表 ===== -->
+            <TabItem Header="库存列表">
+                <DataGrid ItemsSource="{Binding Stocks}"
+                          SelectedItem="{Binding SelectedStock}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True" SelectionMode="Single">
+                    <DataGrid.InputBindings>
+                        <MouseBinding Gesture="LeftDoubleClick" Command="{Binding EditCommand}"/>
+                    </DataGrid.InputBindings>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="商品编码" Binding="{Binding ProductCode}" Width="90"/>
+                        <DataGridTextColumn Header="商品名称" Binding="{Binding ProductName}" Width="120"/>
+                        <DataGridTextColumn Header="规格" Binding="{Binding Spec}" Width="80"/>
+                        <DataGridTextColumn Header="单位" Binding="{Binding Unit}" Width="50"/>
+                        <DataGridTextColumn Header="仓库" Binding="{Binding WarehouseName}" Width="100"/>
+                        <DataGridTextColumn Header="当前库存" Binding="{Binding Quantity}" Width="80"/>
+                        <DataGridTextColumn Header="最低库存" Binding="{Binding MinStock}" Width="80"/>
+                        <DataGridTextColumn Header="最高库存" Binding="{Binding MaxStock}" Width="80"/>
+                        <DataGridTemplateColumn Header="状态" Width="80">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="正常"/>
+                                                <Setter Property="Foreground" Value="Green"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsLowStock}" Value="True">
+                                                        <Setter Property="Text" Value="⚠ 库存不足"/>
+                                                        <Setter Property="Foreground" Value="Red"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- ===== 调拨 ===== -->
+            <TabItem Header="库存调拨">
+                <StackPanel Width="480" Margin="16">
+                    <TextBlock Text="库存调拨" FontSize="16" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="选择商品"/>
+                    <ComboBox Height="30" ItemsSource="{Binding TransferProducts}"
+                              SelectedItem="{Binding TransferSelectedProduct}"
+                              DisplayMemberPath="Name" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="调出仓库"/>
+                    <ComboBox Height="30" ItemsSource="{Binding TransferWarehouses}"
+                              SelectedItem="{Binding TransferFromWarehouse}"
+                              DisplayMemberPath="Name" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="调入仓库"/>
+                    <ComboBox Height="30" ItemsSource="{Binding TransferWarehouses}"
+                              SelectedItem="{Binding TransferToWarehouse}"
+                              DisplayMemberPath="Name" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="数量"/>
+                    <TextBox Height="30" Text="{Binding TransferQuantity, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12"/>
+
+                    <Button Content="执行调拨" Width="100" Height="32"
+                            Command="{Binding TransferCommand}"/>
+
+                    <TextBlock Text="{Binding TransferMessage}" Margin="0,8,0,0" Foreground="DodgerBlue"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- ===== 流水日志 ===== -->
+            <TabItem Header="库存流水">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="开始日期" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                        <DatePicker Width="130" Height="28"
+                                    SelectedDate="{Binding LogStartDate}"/>
+                        <TextBlock Text="结束日期" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                        <DatePicker Width="130" Height="28"
+                                    SelectedDate="{Binding LogEndDate}"/>
+                        <TextBox Width="140" Height="28" Margin="8,0,4,0"
+                                 Text="{Binding LogProductFilter, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="查询" Width="60" Height="28"
+                                Command="{Binding LoadLogsCommand}"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Logs}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="商品" Binding="{Binding ProductName}" Width="120"/>
+                            <DataGridTextColumn Header="编码" Binding="{Binding ProductCode}" Width="90"/>
+                            <DataGridTextColumn Header="变动" Binding="{Binding TypeDisplay}" Width="60"/>
+                            <DataGridTextColumn Header="变动数量" Binding="{Binding QuantityChange}" Width="70"/>
+                            <DataGridTextColumn Header="变动后库存" Binding="{Binding QuantityAfter}" Width="80"/>
+                            <DataGridTextColumn Header="仓库" Binding="{Binding WarehouseName}" Width="100"/>
+                            <DataGridTextColumn Header="时间" Binding="{Binding CreatedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </UserControl>

@@ -9,6 +9,8 @@ public partial class ProductsViewModel : ObservableObject
 {
     private readonly ApiClient _api;
 
+    [ObservableProperty] private string _statusMessage = "";
+
     [ObservableProperty] private ObservableCollection<ProductDto> _products = new();
     [ObservableProperty] private ProductDto? _selectedProduct;
     [ObservableProperty] private ProductDto _editProduct = new();
@@ -20,14 +22,14 @@ public partial class ProductsViewModel : ObservableObject
     [RelayCommand]
     public async Task Load()
     {
-        var list = await _api.GetListAsync<ProductDto>("api/products");
+        var list = await _api.GetPaginatedListAsync<ProductDto>("api/products");
         Products = new ObservableCollection<ProductDto>(list);
     }
 
     [RelayCommand]
     private async Task Search()
     {
-        var list = await _api.GetListAsync<ProductDto>(
+        var list = await _api.GetPaginatedListAsync<ProductDto>(
             $"api/products?keyword={Uri.EscapeDataString(SearchKeyword)}");
         Products = new ObservableCollection<ProductDto>(list);
     }
@@ -45,12 +47,16 @@ public partial class ProductsViewModel : ObservableObject
         if (SelectedProduct == null) return;
         EditProduct = new ProductDto
         {
-            Id = SelectedProduct.Id, Code = SelectedProduct.Code,
-            Name = SelectedProduct.Name, Spec = SelectedProduct.Spec,
-            Unit = SelectedProduct.Unit, Barcode = SelectedProduct.Barcode,
+            Id = SelectedProduct.Id,
+            Code = SelectedProduct.Code,
+            Name = SelectedProduct.Name,
+            Spec = SelectedProduct.Spec,
+            Unit = SelectedProduct.Unit,
+            Barcode = SelectedProduct.Barcode,
             PurchasePrice = SelectedProduct.PurchasePrice,
             SalePrice = SelectedProduct.SalePrice,
-            MinStock = SelectedProduct.MinStock, MaxStock = SelectedProduct.MaxStock
+            MinStock = SelectedProduct.MinStock,
+            MaxStock = SelectedProduct.MaxStock
         };
         IsEditing = true;
     }
@@ -58,12 +64,21 @@ public partial class ProductsViewModel : ObservableObject
     [RelayCommand]
     private async Task Save()
     {
-        if (EditProduct.Id == 0)
-            await _api.PostAsync<ProductDto>("api/products", EditProduct);
-        else
-            await _api.PutAsync($"api/products/{EditProduct.Id}", EditProduct);
-        IsEditing = false;
-        await Load();
+        try
+        {
+            if (EditProduct.Id == 0)
+                await _api.PostAsync<ProductDto>("api/products", EditProduct);
+            else
+                await _api.PutAsync($"api/products/{EditProduct.Id}", EditProduct);
+            IsEditing = false;
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"保存失败: {ex.Message}";
+            System.Windows.MessageBox.Show($"保存失败: {ex.Message}", "错误",
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+        }
     }
 
     [RelayCommand]
@@ -73,8 +88,10 @@ public partial class ProductsViewModel : ObservableObject
     private async Task Delete()
     {
         if (SelectedProduct == null) return;
-        await _api.DeleteAsync($"api/products/{SelectedProduct.Id}");
-        await Load();
+        var result = System.Windows.MessageBox.Show($"确定要删除商品「{SelectedProduct.Name}」吗？", "确认删除", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+        if (result != System.Windows.MessageBoxResult.Yes) return;
+        try { await _api.DeleteAsync($"api/products/{SelectedProduct.Id}"); await Load(); }
+        catch (Exception ex) { System.Windows.MessageBox.Show($"删除失败: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning); }
     }
 }
 
